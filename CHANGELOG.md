@@ -230,4 +230,4 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 
 ## Em andamento (próximos Builds)
 
-- Push automático do "Avisar" via servidor gratuito na Netlify
+- (nenhum — o push automático do "Avisar" via servidor gratuito na Netlify foi adiado pelo Bruno em 05/12/2026: "Deixa sem". O "Avisar" continua avisando só quem está com o painel aberto.)
