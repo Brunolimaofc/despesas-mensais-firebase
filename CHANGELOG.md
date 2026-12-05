@@ -8,6 +8,10 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 53 — 05/12/2026 — removida a seção Resumo do ano — commit `6645c760`
+- Solicitação: "a sessão de resumo de dois mil e vinte e seis. Resumo do ano, remove."
+- Removida a seção "Resumo do ano" inteira do painel: o título, os valores de receitas, despesas e saldo do ano e o cartão do resumo anual não aparecem mais. Nenhuma outra seção ou comportamento foi alterado.
+
 ## Build 52 — 05/12/2026 — notificações presas no ponto de conexão — commit `796cdb59`
 - Solicitações: "Ficou preso cinco notificações, ajuste." e "se não tiver nada pra enviar, você remove a notificação e só as novas que fica lá. Se não for enviadas."
 - O ponto de conexão ficou mostrando 5 notificações presas. Regra aplicada: o selo só mostra o que ainda não foi enviado — se não há nada para enviar, ele some.
