@@ -356,18 +356,6 @@
       .lock-card h1 { font-size: 17px; font-weight: 700; }
       .lock-card .lock-sub { color: var(--ink-2); font-size: 14.5px; margin: 8px 0 20px; }
       .lock-card .field { text-align: left; }
-      .lock-remember {
-        display: flex; align-items: center; gap: 8px;
-        margin: 0 0 16px 2px;
-        font-size: 14px; font-weight: 500; color: var(--ink-2);
-        cursor: pointer; text-align: left;
-        -webkit-tap-highlight-color: transparent;
-      }
-      .lock-remember input {
-        width: 17px; height: 17px; flex: none; margin: 0;
-        accent-color: var(--brand);
-        cursor: pointer;
-      }
       .lock-card .btn { width: 100%; }
       .lock-alt { margin-top: 18px; }
       .lock-share {
@@ -656,9 +644,71 @@
       .cy-val.neg { color: var(--danger); }
       @media (max-width: 560px) { .cy-val { font-size: 14.5px; } }
 
-      /* ---------- filtro por dono ---------- */
+      /* ---------- botão Entrar com Google ---------- */
+      .btn-google {
+        background: #ffffff; color: #1f1f1f;
+        border: 1px solid #dadce0;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      }
+      .btn-google:hover { background: #f4f6f8; }
+      .btn-google svg { width: 20px; height: 20px; }
+
+      /* ---------- usuário e convite no menu ---------- */
+      .menu-user { padding: 8px 12px 10px; display: grid; gap: 1px; }
+      .menu-user-name { font-weight: 700; font-size: 15px; overflow-wrap: anywhere; }
+      .menu-user-email { font-size: 13px; color: var(--ink-2); overflow-wrap: anywhere; }
+      .menu-user-role { font-size: 11.5px; font-weight: 700; color: var(--brand); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 3px; }
+      .invite-row { display: grid; gap: 8px; }
+      .invite-row input {
+        width: 100%; min-height: 42px;
+        padding: 9px 11px;
+        border: 1px solid var(--line); border-radius: 10px;
+        background: var(--surface);
+      }
+      .invite-row input:focus { border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px var(--brand-soft); }
+      .invite-row .btn { width: 100%; }
+      .invite-hint { font-size: 12.5px; color: var(--ink-2); margin: 9px 0 0; line-height: 1.45; }
+      .invite-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+      .invite-list li {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        font-size: 13px;
+        background: var(--surface-2); border-radius: 8px;
+        padding: 6px 9px;
+      }
+      .invite-list .inv-email { font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
+      .invite-list .inv-status { color: var(--ink-2); flex: none; font-size: 12px; }
+
+      /* ---------- interruptor de compartilhar (formulário) ---------- */
+      .share-row { display: flex; align-items: center; gap: 12px; padding: 4px 0 14px; }
+      .share-row[hidden] { display: none; }
+      .share-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+      .share-title { font-weight: 700; font-size: 15px; }
+      .share-hint { font-size: 13px; color: var(--ink-2); line-height: 1.4; }
+      .switch { position: relative; flex: none; width: 50px; height: 30px; display: inline-block; }
+      .switch input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+      .switch-track {
+        position: absolute; inset: 0;
+        border-radius: 999px;
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        transition: background 0.18s ease, border-color 0.18s ease;
+        pointer-events: none;
+      }
+      .switch-track::after {
+        content: "";
+        position: absolute; top: 3px; left: 3px;
+        width: 22px; height: 22px;
+        border-radius: 999px;
+        background: var(--ink-2);
+        transition: transform 0.18s ease, background 0.18s ease;
+      }
+      .switch input:checked + .switch-track { background: var(--brand); border-color: var(--brand); }
+      .switch input:checked + .switch-track::after { transform: translateX(20px); background: var(--on-brand); }
+      .switch input:focus-visible + .switch-track { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+      /* ---------- abas Geral / Compartilhadas ---------- */
       .owner-tabs {
-        display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+        display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px;
         background: var(--surface-2);
         border: 1px solid var(--line);
         border-radius: 13px;
@@ -1096,29 +1146,27 @@
               <button class="btn btn-primary" type="button" id="btn-retry">Tentar de novo</button>
             </div>
           </div>
-          <form id="form-lock" hidden novalidate>
-            <h1 id="lock-title">Painel bloqueado</h1>
-            <p class="lock-sub" id="lock-sub">Digite a senha para ver as contas.</p>
-            <div class="field">
-              <label for="lock-pass">Senha</label>
-              <input id="lock-pass" type="password" autocomplete="current-password" />
-            </div>
-            <div class="field cond" id="lock-confirm-wrap">
-              <label for="lock-pass2">Repita a senha</label>
-              <input id="lock-pass2" type="password" autocomplete="new-password" />
-            </div>
-            <label class="lock-remember" for="lock-remember">
-              <input id="lock-remember" type="checkbox" />
-              Lembrar login
-            </label>
-            <p class="form-error" id="lock-form-error"></p>
-            <button class="btn btn-primary" type="submit" id="lock-submit">Entrar</button>
+          <div id="lock-login" hidden>
+            <h1>Entre para ver suas contas</h1>
+            <p class="lock-sub">Entre com a sua conta Google. Você vê as suas contas e as que foram compartilhadas com você.</p>
+            <button class="btn btn-google" type="button" id="btn-google">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="m6.306 14.691 6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg>
+              Entrar com Google
+            </button>
+            <p class="form-error" id="login-error"></p>
             <div>
               <button class="lock-share" type="button" id="btn-share-panel" aria-label="Compartilhar painel" title="Compartilhar painel">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/></svg>
               </button>
             </div>
-          </form>
+          </div>
+          <div id="lock-denied" hidden>
+            <h1>Esta conta ainda não foi convidada</h1>
+            <p class="lock-sub" id="lock-denied-text">Este e-mail ainda não tem acesso ao painel. Peça ao dono do painel para convidar este e-mail no menu do painel.</p>
+            <div class="btn-row" style="justify-content:center">
+              <button class="btn btn-primary" type="button" id="btn-denied-sair">Sair e usar outra conta</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -1155,6 +1203,12 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="5" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.4" fill="currentColor" stroke="none"/></svg>
               </button>
               <div class="menu-panel" id="menu-panel" role="menu" hidden>
+                <div class="menu-user">
+                  <span class="menu-user-name" id="menu-user-name">—</span>
+                  <span class="menu-user-email" id="menu-user-email"></span>
+                  <span class="menu-user-role" id="menu-user-role"></span>
+                </div>
+                <div class="menu-sep" role="separator"></div>
                 <button class="menu-item" id="btn-theme" type="button" role="menuitem" aria-label="Alternar tema claro/escuro">
                   <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
                   <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
@@ -1187,9 +1241,23 @@
                   <span>Importar backup</span>
                 </button>
                 <input type="file" id="input-backup-file" accept="application/json,.json" hidden aria-label="Escolher arquivo de backup JSON" />
+                <div class="menu-sep" role="separator" id="invite-sep" hidden></div>
+                <div class="menu-section" id="invite-section" hidden>
+                  <span class="menu-section-title" id="invite-title">Convidar pessoa</span>
+                  <form id="form-convite" novalidate>
+                    <div class="invite-row">
+                      <input id="convite-email" type="email" inputmode="email" autocomplete="email" placeholder="E-mail do Google da pessoa" aria-label="E-mail do Google da pessoa a convidar" />
+                      <button class="btn btn-primary btn-small" type="submit" id="btn-convidar">Convidar</button>
+                    </div>
+                    <p class="form-error" id="convite-error"></p>
+                    <p class="invite-hint">A pessoa entra com a conta Google dela e passa a ver as contas compartilhadas.</p>
+                    <ul class="invite-list" id="invite-list"></ul>
+                  </form>
+                </div>
+                <div class="menu-sep" role="separator"></div>
                 <button class="menu-item" id="btn-lock-now" type="button" role="menuitem">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                  <span>Bloquear o painel</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+                  <span>Sair da conta</span>
                 </button>
               </div>
             </div>
@@ -1322,10 +1390,9 @@
         </div>
         </div>
 
-        <div class="owner-tabs" role="tablist" aria-label="Filtrar contas por dono">
-          <button type="button" class="owner-tab selected" data-dono-tab="geral" role="tab" aria-selected="true">Contas gerais</button>
-          <button type="button" class="owner-tab" data-dono-tab="bruno" role="tab" aria-selected="false">Bruno</button>
-          <button type="button" class="owner-tab" data-dono-tab="poliane" role="tab" aria-selected="false">Poliane</button>
+        <div class="owner-tabs" role="tablist" aria-label="Suas contas ou as compartilhadas">
+          <button type="button" class="owner-tab selected" data-dono-tab="geral" role="tab" aria-selected="true">Geral</button>
+          <button type="button" class="owner-tab" data-dono-tab="compartilhadas" role="tab" aria-selected="false">Compartilhadas</button>
         </div>
 
         <div class="filterbar" id="filterbar">
@@ -1439,6 +1506,7 @@
     <div id="toast" role="status"></div>
 
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -1627,121 +1695,181 @@
       var avisos = {};               // chave contaId|mes -> doc da coleção "avisos"
       var orcamentos = {};           // chave categoria normalizada -> { categoria, teto } da coleção "orcamentos"
       var mesVisivel = mesAtualStr();
-      var senhaHashSalva = null;     // hash vindo de meta/painel (null = ainda não criada)
-      var modoSenha = "enter";       // "enter" | "create"
+      var auth = null;               // Firebase Authentication
+      var usuarioAtual = null;       // { uid, nome, email } de quem está logado
+      var acessoPainel = null;       // doc meta/acesso: { donoUid, donoNome, donoEmail, convidados: [{ email, uid, nome }] }
       var editandoId = null;
-      var filtroDono = "geral";      // aba ativa: "geral" (todas juntas) | "bruno" | "poliane"
+      var filtroDono = "geral";      // aba ativa: "geral" (só as minhas) | "compartilhadas"
 
-      /* ================= password ================= */
-      function hashSimples(str) {
-        var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
-        for (var i = 0; i < str.length; i++) {
-          var ch = str.charCodeAt(i);
-          h1 = Math.imul(h1 ^ ch, 2654435761);
-          h2 = Math.imul(h2 ^ ch, 1597334677);
-        }
-        h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-        h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-        return (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0");
-      }
-      function hashSenha(senha, projectId) {
-        var entrada = "dmf::" + projectId + "::" + senha;
-        if (window.crypto && crypto.subtle && crypto.subtle.digest) {
-          return crypto.subtle.digest("SHA-256", new TextEncoder().encode(entrada)).then(function (buf) {
-            return Array.prototype.map.call(new Uint8Array(buf), function (b) {
-              return b.toString(16).padStart(2, "0");
-            }).join("");
-          }).catch(function () { return hashSimples(entrada); });
-        }
-        return Promise.resolve(hashSimples(entrada));
-      }
-
-      /* ---------- lembrar login (só neste aparelho/navegador) ---------- */
-      var REMEMBER_KEY = "dmf.rememberedUnlock";
-      function lerDesbloqueioLembrado() {
-        try { return localStorage.getItem(REMEMBER_KEY); } catch (e) { return null; }
-      }
-      function guardarDesbloqueioLembrado(hash) {
-        try { if (hash) localStorage.setItem(REMEMBER_KEY, hash); } catch (e) {}
-      }
-      function esquecerDesbloqueioLembrado() {
-        try { localStorage.removeItem(REMEMBER_KEY); } catch (e) {}
-      }
-      function aplicarPreferenciaLembrar(hash) {
-        var cb = $("lock-remember");
-        if (cb && cb.checked) guardarDesbloqueioLembrado(hash);
-        else esquecerDesbloqueioLembrado();
-      }
+      /* ================= login com Google (Firebase Auth) =================
+         Cada pessoa entra com a própria conta Google. O documento
+         meta/acesso guarda quem é o dono do painel (a primeira conta que
+         entrou) e a lista de e-mails convidados. Quem não é o dono nem
+         foi convidado não passa da tela de login. A sessão fica no
+         navegador (persistência padrão do Firebase Auth) e o
+         onAuthStateChanged troca a tela de login pelo painel. */
       function mostrarLockEstado(estado) {
         $("lock-loading").hidden = estado !== "loading";
         $("lock-error").hidden = estado !== "error";
-        $("form-lock").hidden = estado !== "form";
+        $("lock-login").hidden = estado !== "login";
+        $("lock-denied").hidden = estado !== "denied";
       }
-      function prepararFormSenha() {
-        if (modoSenha === "create") {
-          $("lock-title").textContent = "Crie a senha do painel";
-          $("lock-sub").textContent = "É uma trava simples para o painel não abrir direto. Ela fica guardada no seu Firestore e vale em todos os navegadores.";
-          $("lock-submit").textContent = "Criar senha e entrar";
-          $("lock-confirm-wrap").classList.add("show");
-          $("lock-pass").setAttribute("autocomplete", "new-password");
-        } else {
-          $("lock-title").textContent = "Painel bloqueado";
-          $("lock-sub").textContent = "Digite a senha para ver as contas.";
-          $("lock-submit").textContent = "Entrar";
-          $("lock-confirm-wrap").classList.remove("show");
-          $("lock-pass").setAttribute("autocomplete", "current-password");
-        }
-        mostrarLockEstado("form");
+      function souDono() {
+        return !!(usuarioAtual && acessoPainel && acessoPainel.donoUid && acessoPainel.donoUid === usuarioAtual.uid);
       }
-      $("form-lock").addEventListener("submit", function (ev) {
-        ev.preventDefault();
-        var erro = $("lock-form-error");
-        erro.classList.remove("show");
-        var senha = $("lock-pass").value;
-        var cfg = lerConfigSalva();
-        if (!senha) {
-          erro.textContent = "Digite a senha.";
-          erro.classList.add("show");
-          return;
-        }
-        if (modoSenha === "create") {
-          if (senha.length < 4) {
-            erro.textContent = "Use pelo menos 4 caracteres.";
-            erro.classList.add("show");
-            return;
+      /* confere (e registra) o acesso de quem acabou de entrar:
+         - sem meta/acesso ainda, quem entrou vira o dono do painel;
+         - o dono entra pelo e-mail cadastrado (o uid/nome são atualizados);
+         - convidado entra pelo e-mail da lista de convites (uid/nome são
+           registrados na primeira entrada, para as contas antigas dela
+           serem reconhecidas como dela). */
+      function garantirAcesso(user) {
+        var ref = db.doc("meta/acesso");
+        var email = (user.email || "").toLowerCase();
+        var nome = user.displayName || "";
+        return ref.get().then(function (snap) {
+          if (!snap.exists) {
+            var novo = { donoUid: user.uid, donoNome: nome, donoEmail: email, convidados: [] };
+            return ref.set({
+              donoUid: novo.donoUid,
+              donoNome: novo.donoNome,
+              donoEmail: novo.donoEmail,
+              convidados: [],
+              criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+            }).then(function () { acessoPainel = novo; return true; });
           }
-          if (senha !== $("lock-pass2").value) {
-            erro.textContent = "As senhas não coincidem.";
-            erro.classList.add("show");
-            return;
-          }
-          hashSenha(senha, cfg.projectId).then(function (h) {
-            return db.doc("meta/painel").set({
-              senhaHash: h,
-              atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
-            }).then(function () {
-              senhaHashSalva = h;
-              aplicarPreferenciaLembrar(h);
-              desbloquear();
-            });
-          }).catch(function () {
-            erro.textContent = "Não foi possível salvar a senha. Tente de novo.";
-            erro.classList.add("show");
-          });
-        } else {
-          hashSenha(senha, cfg.projectId).then(function (h) {
-            if (h === senhaHashSalva) {
-              aplicarPreferenciaLembrar(h);
-              desbloquear();
-            } else {
-              erro.textContent = "Senha incorreta.";
-              erro.classList.add("show");
-              $("lock-pass").value = "";
-              $("lock-pass").focus();
+          var d = snap.data() || {};
+          acessoPainel = {
+            donoUid: d.donoUid || null,
+            donoNome: d.donoNome || "",
+            donoEmail: (d.donoEmail || "").toLowerCase(),
+            convidados: Array.isArray(d.convidados) ? d.convidados : []
+          };
+          if (email && email === acessoPainel.donoEmail) {
+            if (acessoPainel.donoUid !== user.uid || (nome && acessoPainel.donoNome !== nome)) {
+              acessoPainel.donoUid = user.uid;
+              if (nome) acessoPainel.donoNome = nome;
+              ref.update({ donoUid: acessoPainel.donoUid, donoNome: acessoPainel.donoNome }).catch(function () {});
             }
+            return true;
+          }
+          for (var i = 0; i < acessoPainel.convidados.length; i++) {
+            var cv = acessoPainel.convidados[i];
+            if (cv && (cv.email || "").toLowerCase() === email) {
+              if (cv.uid !== user.uid || (nome && cv.nome !== nome)) {
+                cv.uid = user.uid;
+                if (nome) cv.nome = nome;
+                ref.update({ convidados: acessoPainel.convidados }).catch(function () {});
+              }
+              return true;
+            }
+          }
+          return false;
+        });
+      }
+      function iniciarAuth() {
+        auth.getRedirectResult().catch(function (e) {
+          if (e && e.code && e.code !== "auth/no-auth-event") mostrarErroLogin(e);
+        });
+        auth.onAuthStateChanged(function (user) {
+          if (!user) {
+            usuarioAtual = null;
+            acessoPainel = null;
+            desbloqueado = false;
+            mostrarView("lock");
+            mostrarLockEstado("login");
+            return;
+          }
+          usuarioAtual = { uid: user.uid, nome: user.displayName || "", email: (user.email || "").toLowerCase() };
+          mostrarView("lock");
+          mostrarLockEstado("loading");
+          garantirAcesso(user).then(function (permitido) {
+            if (!permitido) {
+              $("lock-denied-text").textContent = "A conta " + (usuarioAtual.email || "") + " ainda não tem acesso a este painel. Peça ao dono do painel para convidar este e-mail no menu do painel — depois é só entrar de novo com esta mesma conta Google.";
+              mostrarLockEstado("denied");
+              return;
+            }
+            atualizarMenuUsuario();
+            desbloquear();
+          }).catch(function (e) {
+            $("lock-error-text").textContent = "Não foi possível verificar o seu acesso (" + (e.code || e.message) + "). Confira sua conexão e tente de novo.";
+            mostrarLockEstado("error");
           });
-        }
+        });
+      }
+      function mostrarErroLogin(e) {
+        var erro = $("login-error");
+        if (!erro) return;
+        var msg = "Não foi possível entrar agora. Tente de novo.";
+        if (e && e.code === "auth/network-request-failed") msg = "Sem conexão com o Google. Confira sua internet e tente de novo.";
+        else if (e && e.code === "auth/unauthorized-domain") msg = "Este endereço ainda não está autorizado para o login com Google no Firebase.";
+        else if (e && e.code) msg = "Não foi possível entrar (" + e.code + "). Tente de novo.";
+        erro.textContent = msg;
+        erro.classList.add("show");
+      }
+      $("btn-google").addEventListener("click", function () {
+        if (!auth) return;
+        var erro = $("login-error");
+        erro.classList.remove("show");
+        var provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+        auth.signInWithPopup(provider).catch(function (e) {
+          if (e && (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment" || e.code === "auth/cancelled-popup-request")) {
+            /* janela de login bloqueada neste navegador: usa o fluxo de
+               redirecionamento, que volta para o painel já logado */
+            auth.signInWithRedirect(provider).catch(mostrarErroLogin);
+          } else if (e && e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") {
+            mostrarErroLogin(e);
+          }
+        });
       });
+      $("btn-denied-sair").addEventListener("click", function () {
+        if (auth) auth.signOut().catch(function () {});
+      });
+
+      /* ---------- usuário no menu e convite por e-mail ---------- */
+      function atualizarMenuUsuario() {
+        if (!usuarioAtual) return;
+        $("menu-user-name").textContent = usuarioAtual.nome || "Sua conta";
+        $("menu-user-email").textContent = usuarioAtual.email || "";
+        $("menu-user-role").textContent = souDono() ? "Dono do painel" : "Convidado";
+        var mostrarConvite = souDono();
+        $("invite-section").hidden = !mostrarConvite;
+        $("invite-sep").hidden = !mostrarConvite;
+        if (mostrarConvite) renderListaConvidados();
+      }
+      function renderListaConvidados() {
+        var ul = $("invite-list");
+        if (!ul || !acessoPainel) return;
+        var conv = acessoPainel.convidados || [];
+        ul.innerHTML = conv.map(function (cv) {
+          return "<li><span class=\"inv-email\">" + esc(cv.email || "") + '</span><span class="inv-status">' + (cv.uid ? "já entrou" : "aguardando entrar") + "</span></li>";
+        }).join("");
+      }
+      $("form-convite").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var erro = $("convite-error");
+        erro.classList.remove("show");
+        function falhar(msg) { erro.textContent = msg; erro.classList.add("show"); }
+        if (!acessoPainel || !souDono()) return;
+        var email = $("convite-email").value.trim().toLowerCase();
+        if (!email || email.indexOf("@") < 1 || email.indexOf(".") < 0) return falhar("Digite um e-mail válido.");
+        if (email === acessoPainel.donoEmail) return falhar("Esse é o seu próprio e-mail.");
+        var jaTem = (acessoPainel.convidados || []).some(function (cv) {
+          return cv && (cv.email || "").toLowerCase() === email;
+        });
+        if (jaTem) return falhar("Essa pessoa já foi convidada.");
+        acessoPainel.convidados.push({ email: email, uid: null, nome: "" });
+        db.doc("meta/acesso").update({ convidados: acessoPainel.convidados }).then(function () {
+          $("convite-email").value = "";
+          renderListaConvidados();
+          toast("Convite registrado para " + email + ". A pessoa já pode entrar com a conta Google dela.");
+        }).catch(function () {
+          acessoPainel.convidados.pop();
+          falhar("Não foi possível salvar o convite. Confira a conexão e tente de novo.");
+        });
+      });
+
       $("btn-retry").addEventListener("click", function () { location.reload(); });
 
       /* ---------- compartilhar o painel (tela de login) ---------- */
@@ -1783,22 +1911,16 @@
 
       function desbloquear() {
         desbloqueado = true;
-        $("lock-pass").value = "";
-        $("lock-pass2").value = "";
         mostrarView("app");
         iniciarOuvintes();
         render();
         /* se havia alterações guardadas de uma sessão offline, envia agora */
         enviarFilaPendente();
       }
+      /* "Sair da conta": encerra a sessão do Google neste aparelho; o
+         onAuthStateChanged volta para a tela de login sozinho */
       $("btn-lock-now").addEventListener("click", function () {
-        desbloqueado = false;
-        esquecerDesbloqueioLembrado();
-        var cb = $("lock-remember");
-        if (cb) cb.checked = false;
-        modoSenha = senhaHashSalva ? "enter" : "create";
-        prepararFormSenha();
-        mostrarView("lock");
+        if (auth) auth.signOut().catch(function () {});
       });
 
       /* ============ fila offline (outbox) ============
@@ -2079,10 +2201,58 @@
         });
       }
 
-      /* ================= dono (geral / bruno / poliane) ================= */
-      var DONO_LABEL = { geral: "Geral", bruno: "Bruno", poliane: "Poliane" };
-      function donoDe(c) {
-        return c && (c.dono === "bruno" || c.dono === "poliane") ? c.dono : "geral";
+      /* ================= dono e compartilhamento =================
+         Cada conta grava donoUid e donoNome de quem a criou e o campo
+         compartilhada (true/false). Contas antigas, sem donoUid, são
+         resolvidas pelo campo legado "dono": "bruno", "geral" ou sem
+         dono = do dono do painel; "poliane" = da pessoa convidada. */
+      var DONO_LABEL = { geral: "Geral", bruno: "Bruno", poliane: "Poliane" }; // só p/ avisos antigos
+      function uidConvidadoLegado() {
+        if (acessoPainel && acessoPainel.convidados) {
+          for (var i = 0; i < acessoPainel.convidados.length; i++) {
+            if (acessoPainel.convidados[i] && acessoPainel.convidados[i].uid) return acessoPainel.convidados[i].uid;
+          }
+        }
+        /* convidada ainda não registrada: se quem está logado não é o
+           dono, as contas legadas dela são as dela mesma */
+        if (usuarioAtual && acessoPainel && acessoPainel.donoUid && usuarioAtual.uid !== acessoPainel.donoUid) return usuarioAtual.uid;
+        return "__convidado__";
+      }
+      function donoUidDe(c) {
+        if (c && c.donoUid) return c.donoUid;
+        if (c && c.dono === "poliane") return uidConvidadoLegado();
+        return acessoPainel ? acessoPainel.donoUid : null;
+      }
+      function nomeDonoDe(c) {
+        if (c && c.donoNome) return c.donoNome;
+        var uid = donoUidDe(c);
+        if (acessoPainel && uid) {
+          if (uid === acessoPainel.donoUid) return acessoPainel.donoNome || "";
+          var conv = acessoPainel.convidados || [];
+          for (var i = 0; i < conv.length; i++) {
+            if (conv[i] && conv[i].uid === uid) return conv[i].nome || conv[i].email || "";
+          }
+        }
+        if (c && c.dono === "poliane") return "Poliane";
+        if (c && c.dono === "bruno") return "Bruno";
+        return "";
+      }
+      function ehMinha(c) {
+        return !!usuarioAtual && donoUidDe(c) === usuarioAtual.uid;
+      }
+      function compartilhadaDe(c) {
+        return !!(c && c.compartilhada === true);
+      }
+      /* o que a pessoa logada pode ver: as próprias contas e as
+         compartilhadas (dela ou da outra pessoa) */
+      function visivelParaMim(c) {
+        return ehMinha(c) || compartilhadaDe(c);
+      }
+      /* aba ativa: "geral" = só as minhas; "compartilhadas" = as
+         marcadas como compartilhadas */
+      function pertenceAba(c) {
+        if (filtroDono === "compartilhadas") return compartilhadaDe(c);
+        return ehMinha(c);
       }
 
       /* ================= occurrences & render ================= */
@@ -2132,8 +2302,12 @@
         var c = oc.conta;
         var chips = "";
         if (oc.parcela) chips += '<span class="chip chip-parcela">Parcela ' + oc.parcela + "/" + Number(c.parcelasTotal) + "</span>";
-        var donoItem = donoDe(c);
-        if (donoItem !== "geral") chips += '<span class="chip chip-dono">' + DONO_LABEL[donoItem] + "</span>";
+        if (filtroDono === "compartilhadas") {
+          var nomeDonoItem = nomeDonoDe(c);
+          if (nomeDonoItem) chips += '<span class="chip chip-dono">' + esc(nomeDonoItem) + "</span>";
+        } else if (compartilhadaDe(c)) {
+          chips += '<span class="chip chip-parcela">Compartilhada</span>';
+        }
         if (oc.receita) {
           chips += oc.pago
             ? '<span class="chip chip-receita">Recebida</span>'
@@ -2250,9 +2424,9 @@
         $("month-title").textContent = rotuloMes(mesVisivel);
         $("btn-today").classList.toggle("show", mesVisivel !== mesAtualStr());
         var lista = ocorrenciasDoMes(mesVisivel).filter(function (oc) {
-          // Aba "Contas gerais" = todas juntas (gerais + Bruno + Poliane);
-          // as abas Bruno e Poliane mostram só as de cada um.
-          return filtroDono === "geral" || donoDe(oc.conta) === filtroDono;
+          // Aba "Geral" = só as contas de quem está logado;
+          // aba "Compartilhadas" = as marcadas como compartilhadas.
+          return pertenceAba(oc.conta);
         });
         var receitas = [], despesas = [];
         lista.forEach(function (oc) { (oc.receita ? receitas : despesas).push(oc); });
@@ -2319,12 +2493,12 @@
         if (lista.length === 0) {
           var vazioTitulo = $("empty-state").querySelector("h2");
           var vazioTexto = $("empty-state").querySelector("p");
-          if (filtroDono === "geral") {
+          if (filtroDono === "compartilhadas") {
+            vazioTitulo.textContent = "Nenhuma conta compartilhada neste mês";
+            vazioTexto.textContent = "Ao criar ou editar uma conta sua, ligue “Compartilhar com a outra pessoa” para ela aparecer aqui nos dois aparelhos.";
+          } else {
             vazioTitulo.textContent = "Nenhuma conta nem receita neste mês";
             vazioTexto.textContent = "Adicione uma conta a pagar ou uma receita para acompanhar o mês.";
-          } else {
-            vazioTitulo.textContent = "Nada de " + DONO_LABEL[filtroDono] + " neste mês";
-            vazioTexto.textContent = "Nenhuma conta nem receita de " + DONO_LABEL[filtroDono] + " neste mês. Use os botões acima para adicionar.";
           }
         }
         $("receitas-wrap").hidden = visReceitas.length === 0;
@@ -2351,7 +2525,7 @@
         try { return getComputedStyle(document.documentElement).getPropertyValue(nome).trim(); } catch (e) { return ""; }
       }
       function donoFiltroOk(c) {
-        return filtroDono === "geral" || donoDe(c) === filtroDono;
+        return pertenceAba(c);
       }
       function dadosSaldo12() {
         var meses = [];
@@ -2474,7 +2648,7 @@
         var wrap = $("chart-categorias");
         if (!wrap) return;
         var sub = $("chart-cat-sub");
-        if (sub) sub.textContent = "Em " + rotuloMes(mesVisivel).toLowerCase() + (filtroDono === "geral" ? "" : " · " + DONO_LABEL[filtroDono]);
+        if (sub) sub.textContent = "Em " + rotuloMes(mesVisivel).toLowerCase() + (filtroDono === "geral" ? "" : " · compartilhadas");
         var dados = dadosCategoriasMes();
         if (!dados.length) {
           wrap.innerHTML = '<p class="chart-vazio">Nenhuma despesa neste mês.</p>';
@@ -2542,7 +2716,7 @@
       }
       function renderResumoAno() {
         if (!$("cy-receitas")) return;
-        var donoTxt = filtroDono === "geral" ? "" : " · só " + DONO_LABEL[filtroDono];
+        var donoTxt = filtroDono === "geral" ? "" : " · só compartilhadas";
         var ano = mesVisivel.split("-")[0];
         var totAno = { receitas: 0, despesas: 0 };
         for (var m = ano + "-01"; diffMeses(m, mesVisivel) >= 0; m = somarMeses(m, 1)) {
@@ -2594,7 +2768,7 @@
         if (!lista) return;
         var sub = $("budgets-sub");
         if (sub) sub.textContent = "Tetos mensais · " + rotuloMes(mesVisivel).toLowerCase()
-          + (filtroDono === "geral" ? "" : " · só " + DONO_LABEL[filtroDono]);
+          + (filtroDono === "geral" ? "" : " · só compartilhadas");
         var chaves = Object.keys(orcamentos);
         $("budgets-empty").hidden = chaves.length > 0;
         if (!chaves.length) { lista.innerHTML = ""; return; }
@@ -2738,6 +2912,7 @@
         var vencidas = [], proximas = [], avisadas = [];
         [somarMeses(mesRef, -1), mesRef].forEach(function (m) {
           ocorrenciasDoMes(m).forEach(function (oc) {
+            if (!visivelParaMim(oc.conta)) return;
             if (!oc.atrasada) return;
             var criado = oc.conta.criadoEm;
             if (criado && typeof criado.toDate === "function" && mesDe(criado.toDate()) > m) return;
@@ -2746,11 +2921,13 @@
         });
         [mesRef, somarMeses(mesRef, 1)].forEach(function (m) {
           ocorrenciasDoMes(m).forEach(function (oc) {
+            if (!visivelParaMim(oc.conta)) return;
             if (oc.proxima) proximas.push(oc);
             if (oc.aviso && !oc.pago) avisadas.push(oc);
           });
         });
         ocorrenciasDoMes(somarMeses(mesRef, -1)).forEach(function (oc) {
+          if (!visivelParaMim(oc.conta)) return;
           if (oc.aviso && !oc.pago) avisadas.push(oc);
         });
         vencidas.sort(function (a, b) { return a.diasAte - b.diasAte; });
@@ -3162,7 +3339,6 @@
 
 
       /* ================= aviso manual da conta ("Avisar") ================= */
-      var ULTIMO_AVISADOR_KEY = "dmf.ultimoAvisador";
       function cancelarAviso(contaId, mes) {
         return tentarEscrita({ kind: "avisos.delete", docId: contaId + "_" + mes, contaId: contaId, mes: mes });
       }
@@ -3177,18 +3353,11 @@
       }
       function abrirFormAviso(conta) {
         var dia = Math.min(Number(conta.dia) || 1, diasNoMes(mesVisivel));
-        var ultimo = null;
-        try { ultimo = localStorage.getItem(ULTIMO_AVISADOR_KEY); } catch (e) {}
-        var quemPadrao = (ultimo === "bruno" || ultimo === "poliane") ? ultimo : "bruno";
+        var meuNome = usuarioAtual ? (usuarioAtual.nome || usuarioAtual.email) : "";
         abrirModal(
           "<h2>Avisar sobre esta conta</h2>"
           + '<p style="margin:0 0 4px"><strong>' + esc(conta.nome) + "</strong> — " + fmtBRL.format(Number(conta.valor) || 0) + "</p>"
-          + '<p style="margin:0 0 16px;color:var(--ink-2)">Vence dia ' + dia + " de " + esc(rotuloMes(mesVisivel).toLowerCase()) + ". O aviso aparece em destaque no painel, notifica quem estiver com o painel aberto.</p>"
-          + '<span class="dono-label">Quem está avisando?</span>'
-          + '<div class="tipo-group cols-2" role="radiogroup" aria-label="Quem está avisando">'
-          + '<label><input type="radio" name="f-quem-avisa" value="bruno"' + (quemPadrao === "bruno" ? " checked" : "") + " />Bruno</label>"
-          + '<label><input type="radio" name="f-quem-avisa" value="poliane"' + (quemPadrao === "poliane" ? " checked" : "") + " />Poliane</label>"
-          + "</div>"
+          + '<p style="margin:0 0 16px;color:var(--ink-2)">Vence dia ' + dia + " de " + esc(rotuloMes(mesVisivel).toLowerCase()) + ". O aviso aparece em destaque no painel e mostra que foi você" + (meuNome ? " (" + esc(meuNome) + ")" : "") + " quem avisou.</p>"
           + '<div class="btn-row">'
           + '<button class="btn btn-primary" type="button" id="btn-enviar-aviso">Enviar aviso</button>'
           + '<button class="btn btn-ghost" type="button" id="btn-cancelar-aviso">Cancelar</button>'
@@ -3196,8 +3365,7 @@
         );
         $("btn-cancelar-aviso").addEventListener("click", fecharModal);
         $("btn-enviar-aviso").addEventListener("click", function () {
-          var quem = document.querySelector('input[name="f-quem-avisa"]:checked').value;
-          try { localStorage.setItem(ULTIMO_AVISADOR_KEY, quem); } catch (e) {}
+          var quem = meuNome;
           tentarEscrita({
             kind: "avisos.set",
             docId: conta.id + "_" + mesVisivel,
@@ -3237,7 +3405,10 @@
       function abrirFormConta(conta, naturezaNova) {
         editandoId = conta ? conta.id : null;
         var natureza = conta ? (conta.natureza === "receita" ? "receita" : "despesa") : (naturezaNova === "receita" ? "receita" : "despesa");
-        var donoForm = conta ? donoDe(conta) : filtroDono;
+        /* o interruptor de compartilhar só aparece em conta própria:
+           conta nova é sempre de quem está logado */
+        var minhaContaForm = !conta || ehMinha(conta);
+        var compartilhadaForm = conta ? compartilhadaDe(conta) : false;
         var tipo = conta ? conta.tipo : "fixa";
         var mesForm = conta && conta.tipo === "unica" ? conta.mes : mesVisivel;
         var mesInicio = conta && conta.tipo === "parcelada" ? conta.mesInicio : mesVisivel;
@@ -3251,12 +3422,6 @@
           + '<div class="tipo-group cols-2" role="radiogroup" aria-label="Despesa ou receita">'
           + '<label><input type="radio" name="f-natureza" value="despesa"' + (natureza === "despesa" ? " checked" : "") + " />Despesa</label>"
           + '<label><input type="radio" name="f-natureza" value="receita"' + (natureza === "receita" ? " checked" : "") + " />Receita</label>"
-          + "</div>"
-          + '<span class="dono-label">Pertence a</span>'
-          + '<div class="tipo-group" role="radiogroup" aria-label="Pertence a">'
-          + '<label><input type="radio" name="f-dono" value="geral"' + (donoForm === "geral" ? " checked" : "") + " />Geral</label>"
-          + '<label><input type="radio" name="f-dono" value="bruno"' + (donoForm === "bruno" ? " checked" : "") + " />Bruno</label>"
-          + '<label><input type="radio" name="f-dono" value="poliane"' + (donoForm === "poliane" ? " checked" : "") + " />Poliane</label>"
           + "</div>"
           + '<div class="field"><label for="f-nome" id="lbl-nome">' + (natureza === "receita" ? "Nome da receita" : "Nome da conta") + "</label>"
           + '<input id="f-nome" type="text" required value="' + (conta ? esc(conta.nome) : "") + '" placeholder="' + (natureza === "receita" ? "Ex.: Salário, Freelance, Venda…" : "Ex.: Aluguel, Internet, Cartão…") + '" /></div>'
@@ -3287,6 +3452,11 @@
           + '<datalist id="lista-categorias">' + opcoes + "</datalist></div>"
           + '<div class="field"><label for="f-obs">Observações</label>'
           + '<textarea id="f-obs" rows="2" placeholder="Opcional">' + (conta ? esc(conta.observacoes || "") : "") + "</textarea></div>"
+          + '<div class="share-row" id="share-row"' + (minhaContaForm ? "" : " hidden") + '>'
+          + '<div class="share-text"><span class="share-title">Compartilhar com a outra pessoa</span>'
+          + '<span class="share-hint">Ligada, a conta aparece na aba Compartilhadas nos dois aparelhos. Desligada, fica só na sua aba Geral.</span></div>'
+          + '<label class="switch"><input type="checkbox" id="f-compartilhar"' + (compartilhadaForm ? " checked" : "") + ' aria-label="Compartilhar com a outra pessoa" /><span class="switch-track" aria-hidden="true"></span></label>'
+          + "</div>"
           + '<p class="form-error" id="conta-error"></p>'
           + '<div class="btn-row">'
           + '<button class="btn btn-primary" type="submit" id="btn-submit-conta">' + (conta ? "Salvar alterações" : (natureza === "receita" ? "Adicionar receita" : "Adicionar conta")) + "</button>"
@@ -3334,7 +3504,6 @@
         var dia = parseInt($("f-dia").value, 10);
         var tipo = document.querySelector('input[name="f-tipo"]:checked').value;
         var natureza = document.querySelector('input[name="f-natureza"]:checked').value;
-        var dono = document.querySelector('input[name="f-dono"]:checked').value;
         var ehRec = natureza === "receita";
         var substantivo = ehRec ? "receita" : "conta";
         if (!nome) return falhar("Dê um nome à " + substantivo + ".");
@@ -3346,10 +3515,26 @@
           dia: dia,
           tipo: tipo,
           natureza: natureza,
-          dono: dono,
           categoria: $("f-categoria").value.trim(),
           observacoes: $("f-obs").value.trim()
         };
+        /* dono e compartilhamento: conta nova é de quem está logado, com
+           o interruptor do formulário; ao editar, o dono original é
+           mantido e o interruptor só vale para conta própria */
+        var originalSalvar = null;
+        if (editandoId) contas.forEach(function (c) { if (c.id === editandoId) originalSalvar = c; });
+        var interruptor = $("f-compartilhar");
+        if (originalSalvar) {
+          dados.donoUid = donoUidDe(originalSalvar) || "";
+          dados.donoNome = originalSalvar.donoNome || nomeDonoDe(originalSalvar);
+          dados.compartilhada = ehMinha(originalSalvar)
+            ? !!(interruptor && interruptor.checked)
+            : compartilhadaDe(originalSalvar);
+        } else {
+          dados.donoUid = usuarioAtual ? usuarioAtual.uid : "";
+          dados.donoNome = usuarioAtual ? (usuarioAtual.nome || usuarioAtual.email) : "";
+          dados.compartilhada = !!(interruptor && interruptor.checked);
+        }
         if (tipo === "parcelada") {
           var total = parseInt($("f-parcelas").value, 10);
           var inicio = $("f-mes-inicio").value;
@@ -3432,7 +3617,7 @@
           return;
         }
         var mes = mesVisivel;
-        var lista = ocorrenciasDoMes(mes).slice();
+        var lista = ocorrenciasDoMes(mes).filter(function (oc) { return visivelParaMim(oc.conta); });
         lista.sort(function (a, b) {
           if (a.dia !== b.dia) return a.dia - b.dia;
           if (a.receita !== b.receita) return a.receita ? 1 : -1;
@@ -3834,7 +4019,9 @@
           dia: Number(c.dia) || 1,
           tipo: c.tipo || "fixa",
           natureza: c.natureza === "receita" ? "receita" : "despesa",
-          dono: donoDe(c),
+          donoUid: c.donoUid || donoUidDe(c) || "",
+          donoNome: c.donoNome || nomeDonoDe(c),
+          compartilhada: compartilhadaDe(c),
           categoria: c.categoria || "",
           observacoes: c.observacoes || ""
         };
@@ -3864,8 +4051,8 @@
           tipo: "backup",
           versao: 1,
           exportadoEm: new Date().toISOString(),
-          totalContas: contas.length,
-          contas: contas.map(contaParaBackup),
+          totalContas: contas.filter(visivelParaMim).length,
+          contas: contas.filter(visivelParaMim).map(contaParaBackup),
           pagamentos: listaPagamentos,
           orcamentos: listaOrcamentos
         };
@@ -3899,14 +4086,19 @@
         if (!(dia >= 1 && dia <= 31)) dia = 1;
         var tipo = ["fixa", "parcelada", "unica"].indexOf(raw.tipo) >= 0 ? raw.tipo : "fixa";
         var natureza = raw.natureza === "receita" ? "receita" : "despesa";
-        var dono = ["geral", "bruno", "poliane"].indexOf(raw.dono) >= 0 ? raw.dono : "geral";
+        /* dono do backup novo (donoUid/donoNome) é preservado; backup
+           antigo, sem dono definido, entra como conta de quem importa —
+           e o "geral" antigo vira compartilhada, como era no painel
+           antigo, em que as gerais apareciam para os dois */
         var dados = {
           nome: nome,
           valor: valor,
           dia: dia,
           tipo: tipo,
           natureza: natureza,
-          dono: dono,
+          donoUid: typeof raw.donoUid === "string" && raw.donoUid ? raw.donoUid : (usuarioAtual ? usuarioAtual.uid : ""),
+          donoNome: typeof raw.donoNome === "string" && raw.donoNome ? raw.donoNome : (usuarioAtual ? (usuarioAtual.nome || usuarioAtual.email) : ""),
+          compartilhada: raw.compartilhada === true || raw.dono === "geral",
           categoria: String(raw.categoria == null ? "" : raw.categoria).trim(),
           observacoes: String(raw.observacoes == null ? "" : raw.observacoes).trim()
         };
@@ -4172,14 +4364,30 @@
           if (d >= 1 && d <= 31) dia = d;
         }
 
-        var dono = "geral";
-        if (/\bpoliane\b/.test(t)) dono = "poliane";
-        else if (/\bbruno\b/.test(t)) dono = "bruno";
+        /* citar o nome da outra pessoa da casa marca a conta como
+           compartilhada; sem nome (ou com o próprio nome), ela fica só
+           na aba Geral de quem está logado */
+        var meuNomeNorm = normalizarBusca((usuarioAtual && usuarioAtual.nome || "").split(" ")[0] || "");
+        var nomesCasa = ["bruno", "poliane"];
+        if (acessoPainel) {
+          var nomeDonoNorm = normalizarBusca((acessoPainel.donoNome || "").split(" ")[0] || "");
+          if (nomeDonoNorm && nomesCasa.indexOf(nomeDonoNorm) < 0) nomesCasa.push(nomeDonoNorm);
+          (acessoPainel.convidados || []).forEach(function (cv) {
+            var nomeConvNorm = normalizarBusca(((cv && cv.nome) || "").split(" ")[0] || "");
+            if (nomeConvNorm && nomesCasa.indexOf(nomeConvNorm) < 0) nomesCasa.push(nomeConvNorm);
+          });
+        }
+        var compartilhada = false;
+        nomesCasa.forEach(function (nm) {
+          if (nm && nm !== meuNomeNorm && new RegExp("\\b" + nm + "\\b").test(t)) compartilhada = true;
+        });
 
         var resto = t;
         if (mDia) resto = resto.replace(mDia[0], " ");
         if (mParc) resto = resto.replace(mParc[0], " ");
-        resto = resto.replace(/\b(poliane|bruno)\b/g, " ");
+        nomesCasa.forEach(function (nm) {
+          if (nm) resto = resto.replace(new RegExp("\\b" + nm + "\\b", "g"), " ");
+        });
 
         var valorTxt = null;
         var mRs = resto.match(/r\$\s*(\d[\d.,]*)/);
@@ -4223,7 +4431,7 @@
           dia: dia,
           tipo: tipo,
           natureza: natureza,
-          dono: dono,
+          compartilhada: compartilhada,
           parcelasTotal: parcelas,
           categoria: categoriaSugerida(nome.toLowerCase(), natureza)
         };
@@ -4243,7 +4451,7 @@
           + "<li><strong>" + esc(p.nome) + "</strong> — " + fmtBRL.format(p.valor) + "</li>"
           + "<li>" + (ehRec ? "Recebe" : "Vence") + " dia " + p.dia + "</li>"
           + "<li>" + esc(rotuloTipoAssistente(p)) + "</li>"
-          + "<li>Pertence a: " + esc(DONO_LABEL[p.dono] || "Geral") + "</li>"
+          + "<li>" + (p.compartilhada ? "Compartilhada com a outra pessoa" : "Só sua, na aba Geral") + "</li>"
           + "<li>Categoria: " + esc(p.categoria) + "</li>"
           + "</ul>"
           + '<div class="pending-actions">'
@@ -4273,7 +4481,9 @@
             dia: p.dia,
             tipo: p.tipo,
             natureza: p.natureza,
-            dono: p.dono,
+            donoUid: usuarioAtual ? usuarioAtual.uid : "",
+            donoNome: usuarioAtual ? (usuarioAtual.nome || usuarioAtual.email) : "",
+            compartilhada: !!p.compartilhada,
             categoria: p.categoria,
             observacoes: "Adicionado pelo assistente Muse"
           };
@@ -4300,7 +4510,7 @@
       }
 
       function responderResumoAssistente(t) {
-        var lista = ocorrenciasDoMes(mesVisivel);
+        var lista = ocorrenciasDoMes(mesVisivel).filter(function (oc) { return visivelParaMim(oc.conta); });
         var totRec = 0, totDesp = 0, pago = 0, recebido = 0;
         lista.forEach(function (oc) {
           var v = Number(oc.conta.valor) || 0;
@@ -4328,7 +4538,7 @@
         msgAssistente("user", texto);
         var t = texto.toLowerCase();
         if (/^(ajuda|como (uso|funciona)|o que (você|voce) (faz|sabe))/.test(t)) {
-          msgAssistente("bot", "Eu adiciono contas e receitas direto no painel. É só dizer o nome, o valor e o dia — por exemplo: “Conta de luz R$ 180 dia 10”, “Salário R$ 5.000 dia 5” ou “Geladeira R$ 3.000 em 10x dia 20”. Diga “fixa” para repetir todo mês ou “única” para só este mês. Para dizer de quem é a conta, fale o nome: “Internet da Poliane R$ 99 dia 20” ou “Cartão do Bruno R$ 300 dia 5” — sem nome, ela entra como conta geral. Também respondo “quanto falta pagar?” e “qual o saldo?”.");
+          msgAssistente("bot", "Eu adiciono contas e receitas direto no painel. É só dizer o nome, o valor e o dia — por exemplo: “Conta de luz R$ 180 dia 10”, “Salário R$ 5.000 dia 5” ou “Geladeira R$ 3.000 em 10x dia 20”. Diga “fixa” para repetir todo mês ou “única” para só este mês. Para compartilhar a conta com a outra pessoa, fale o nome dela: “Internet da Poliane R$ 99 dia 20” — ela entra como compartilhada e aparece nos dois aparelhos; sem nome, fica só na sua aba Geral. Também respondo “quanto falta pagar?” e “qual o saldo?”.");
           return;
         }
         if (responderResumoAssistente(t)) return;
@@ -4430,24 +4640,22 @@
           mostrarLockEstado("error");
           return;
         }
-        db.doc("meta/painel").get().then(function (snap) {
-          if (snap.exists && snap.data() && snap.data().senhaHash) {
-            senhaHashSalva = snap.data().senhaHash;
-            modoSenha = "enter";
-          } else {
-            senhaHashSalva = null;
-            modoSenha = "create";
-          }
-          if (senhaHashSalva && lerDesbloqueioLembrado() === senhaHashSalva) {
-            desbloquear();
-          } else {
-            if (lerDesbloqueioLembrado()) esquecerDesbloqueioLembrado();
-            prepararFormSenha();
-          }
-        }).catch(function (e) {
-          $("lock-error-text").textContent = "Não foi possível falar com o Firestore (" + (e.code || e.message) + "). Confira sua conexão e tente de novo.";
+        if (typeof firebase.auth !== "function") {
+          $("lock-error-text").textContent = "A parte de login do Firebase não carregou. Confira sua conexão com a internet e tente de novo.";
           mostrarLockEstado("error");
-        });
+          return;
+        }
+        try {
+          auth = firebase.auth();
+        } catch (e) {
+          $("lock-error-text").textContent = "Não foi possível iniciar o login com Google: " + e.message;
+          mostrarLockEstado("error");
+          return;
+        }
+        /* quem troca a tela de login pelo painel é o onAuthStateChanged:
+           sessão já salva no navegador entra direto; sem sessão, a tela
+           de login com o botão do Google aparece */
+        iniciarAuth();
       })();
     </script>
     <script>
