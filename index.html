@@ -2314,6 +2314,65 @@
           })
         ]);
       }
+      /* erros que NUNCA vão se resolver tentando de novo: permissão negada,
+         dados inválidos e afins. Uma operação que falha assim é descartada
+         da fila (com aviso), para não travar todas as outras atrás dela
+         para sempre. Erros de rede e de tempo limite NÃO estão aqui: esses
+         continuam na fila e tentam de novo sozinhos. */
+      var CODIGOS_ERRO_PERMANENTE = [
+        "permission-denied",
+        "invalid-argument",
+        "failed-precondition",
+        "unauthenticated",
+        "not-found",
+        "already-exists",
+        "out-of-range",
+        "unimplemented",
+        "data-loss"
+      ];
+      function ehErroPermanente(err) {
+        if (!err) return false;
+        var codigo = String(err.code || "");
+        if (CODIGOS_ERRO_PERMANENTE.indexOf(codigo) >= 0) return true;
+        var msg = String(err.message || "").toLowerCase();
+        return msg.indexOf("permission") >= 0
+          || msg.indexOf("insufficient permissions") >= 0
+          || msg.indexOf("invalid argument") >= 0;
+      }
+      /* nome curto e legível da operação, para o aviso de descarte */
+      function descricaoOp(op) {
+        if (!op) return "uma alteração";
+        if (op.kind === "contas.set") {
+          var nome = op.data && op.data.nome ? String(op.data.nome) : "";
+          var ehRec = op.data && op.data.natureza === "receita";
+          if (nome) return (ehRec ? "a receita “" : "a conta “") + nome + "”";
+          return ehRec ? "uma receita" : "uma conta";
+        }
+        if (op.kind === "contas.delete") return "a exclusão de uma conta";
+        if (op.kind === "pagamentos.set") return "a marcação de pagamento/recebimento";
+        if (op.kind === "pagamentos.delete") return "a desmarcação de pagamento/recebimento";
+        if (op.kind === "avisos.set") return "um aviso de conta";
+        if (op.kind === "avisos.delete") return "o cancelamento de um aviso";
+        return "uma alteração";
+      }
+      /* descartes acontecem um por vez durante o esvaziamento da fila; os
+         avisos são reunidos e mostrados de uma vez quando a fila para ou
+         esvazia, para um descarte não apagar o aviso do anterior */
+      var descartesParaAvisar = [];
+      function registrarDescarte(op) {
+        descartesParaAvisar.push(descricaoOp(op));
+      }
+      function avisarDescartes() {
+        if (!descartesParaAvisar.length) return;
+        var itens = descartesParaAvisar.slice();
+        descartesParaAvisar = [];
+        if (!desbloqueado) return;
+        if (itens.length === 1) {
+          toast("Não foi possível enviar " + itens[0] + " — ela foi descartada e não será enviada de novo.");
+        } else {
+          toast(itens.length + " alterações não puderam ser enviadas e foram descartadas: " + itens.join(", ") + ".");
+        }
+      }
       /* porta de entrada de TODAS as escritas do painel: com a fila vazia,
          grava direto; se a gravação falhar, guarda na fila deste aparelho,
          mostra na hora e agenda o envio. NUNCA depende de navigator.onLine:
@@ -2328,9 +2387,12 @@
         }
         return comTempoLimite(executarOpNoFirestore(op)).then(function () {
           return { queued: false };
-        }).catch(function () {
+        }).catch(function (err) {
           enfileirarOp(op);
-          agendarNovaTentativa();
+          /* erro permanente: manda a fila andar agora, para a operação ser
+             descartada com aviso em vez de ficar tentando para sempre */
+          if (ehErroPermanente(err)) enviarFilaPendente();
+          else agendarNovaTentativa();
           return { queued: true };
         });
       }
@@ -2344,7 +2406,13 @@
       /* envia a fila, uma operação por vez, na ordem em que foram feitas.
          Tenta sempre que houver algo pendente, sem olhar navigator.onLine:
          se faltar internet de verdade, a tentativa falha (ou estoura o
-         tempo limite), a operação continua na fila e tenta de novo sozinha */
+         tempo limite), a operação continua na fila e tenta de novo sozinha.
+         Se a falha for permanente (permissão negada, dados inválidos…), a
+         operação é removida da fila, a pessoa é avisada do descarte e a
+         fila continua com a próxima — uma operação impossível não trava
+         as outras. Depois de qualquer mudança na fila (enviou, descartou,
+         deu erro ou estourou o tempo), o ponto de conexão e o contador são
+         atualizados na hora: sem nada pendente, o selo some. */
       function enviarFilaPendente() {
         if (sincronizando || !db) { atualizarConnDot(); return; }
         if (pendingOps.length === 0) { atualizarConnDot(); return; }
@@ -2356,18 +2424,35 @@
           var esvaziou = pendingOps.length === 0;
           salvarFilaPendente();
           sincronizando = false;
+          atualizarConnDot();
           if (esvaziou) {
-            atualizarConnDot();
-            if (desbloqueado) toast("Tudo sincronizado — as alterações feitas offline foram enviadas.");
+            if (descartesParaAvisar.length) avisarDescartes();
+            else if (desbloqueado) toast("Tudo sincronizado — as alterações feitas offline foram enviadas.");
           } else {
             enviarFilaPendente();
           }
-        }).catch(function () {
-          /* erro ao enviar: a operação continua na fila e tenta de novo
-             sozinha na próxima tentativa automática */
+        }).catch(function (err) {
           sincronizando = false;
-          atualizarConnDot();
-          agendarNovaTentativa();
+          if (ehErroPermanente(err)) {
+            /* erro que nunca vai se resolver tentando de novo: tira a
+               operação da fila, registra o aviso e segue para a próxima */
+            pendingOps.shift();
+            registrarDescarte(op);
+            salvarFilaPendente();
+            atualizarConnDot();
+            if (pendingOps.length > 0) {
+              enviarFilaPendente();
+            } else {
+              avisarDescartes();
+              atualizarConnDot();
+            }
+          } else {
+            /* erro de rede ou tempo limite: a operação continua na fila e
+               tenta de novo sozinha na próxima tentativa automática */
+            atualizarConnDot();
+            avisarDescartes();
+            agendarNovaTentativa();
+          }
         });
       }
       setInterval(function () {
