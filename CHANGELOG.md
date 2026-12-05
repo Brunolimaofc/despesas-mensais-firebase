@@ -8,6 +8,10 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 48 — 05/12/2026 — removidos os gráficos e o orçamento por categoria — commit `65176acd`
+- Solicitações: "hemovir o gráfico de evolução de saldo e despesa" e "Remova orçamento por categoria"
+- Removida a seção "Gráficos" inteira: o gráfico de evolução do saldo e o gráfico de despesas por categoria saíram do painel, junto com o desenho em SVG. Removida também a seção "Orçamento por categoria" (tetos por categoria, botão "Definir teto" e o formulário de teto), com a escuta da coleção de orçamentos e a parte de orçamentos na fila offline e no backup JSON — exportar e importar backup continuam funcionando para contas e marcações. O resumo do ano foi mantido, assim como o resumo do mês com os filtros clicáveis, os avisos, as contas e as receitas; o layout de computador foi reajustado sem as duas seções.
+
 ## Build 47 — 05/12/2026 — correção da regra de dono: liberar acesso voltava erro (regras publicadas no console 17:47, sem commit no repo)
 - Solicitação: "Quando tentei liberar deu isso" — o painel mostrava "Não foi possível salvar a decisão. Confira a conexão e tente de novo." ao tocar em Liberar num pedido de acesso.
 - Causa encontrada: a função acessoExists() das regras usava acessoDoc().exists, que não existe na linguagem de regras — toda verificação de dono ou membro falhava e o banco negava a decisão. Na prática, desde o travamento das regras nenhum lançamento feito com login Google conseguia ser salvo (criar conta, marcar paga, Avisar, liberar acesso). Corrigida uma linha: acessoExists() passou a usar exists(/databases/$(database)/documents/meta/acesso). O resto das regras não mudou. Testado após a correção: simulação de Liberar pelo dono deu Allowed; leitura sem login e anônima seguem negadas (403), o usuário de automação continua lendo as contas (200) e sem acesso a meta/acesso (403). O pedido aguardando é de Anne Oliveira (anneoliveirah90@gmail.com).
