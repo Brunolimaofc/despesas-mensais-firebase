@@ -61,6 +61,8 @@
         --on-brand: #ffffff;
         --danger: #b3372a;
         --danger-soft: #fae7e2;
+        --online: #1f9d55;
+        --offline: #d92d20;
         --receita-bg: #14724a;
         --receita-bg-hover: #0d5636;
         --receita-ink: #ffffff;
@@ -87,6 +89,8 @@
         --on-brand: #04101f;
         --danger: #f0836f;
         --danger-soft: #2b120d;
+        --online: #4cc38a;
+        --offline: #ff6b5e;
         --receita-bg: #4cc38a;
         --receita-bg-hover: #6cd3a2;
         --receita-ink: #04120b;
@@ -388,9 +392,30 @@
       #btn-today { display: none; font-size: 13px; padding: 2px 4px; min-height: 28px; }
       #btn-today.show { display: inline-block; }
       .appbar-actions { display: flex; align-items: center; gap: 8px; }
-      #conn-dot { width: 10px; height: 10px; border-radius: 999px; background: var(--ink-2); flex: none; }
-      #conn-dot.on { background: var(--brand); }
-      #conn-dot.err { background: var(--danger); }
+      /* indicador de conexão: pulso contínuo, verde conectado / vermelho sem internet */
+      #conn-dot { --dot: var(--ink-2); width: 10px; height: 10px; border-radius: 999px; background: var(--dot); flex: none; }
+      #conn-dot.on { --dot: var(--online); }
+      #conn-dot.off { --dot: var(--offline); }
+      #conn-dot.pending { --dot: var(--warn); }
+      .conn-wrap { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+      #conn-pending-badge {
+        display: none;
+        min-width: 20px; height: 20px;
+        padding: 0 6px;
+        border-radius: 999px;
+        background: var(--warn); color: var(--bg);
+        font-size: 11.5px; font-weight: 700; line-height: 20px; text-align: center;
+      }
+      #conn-pending-badge.show { display: block; }
+      @keyframes conn-pulse {
+        0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--dot) 50%, transparent); }
+        70% { box-shadow: 0 0 0 9px transparent; }
+        100% { box-shadow: 0 0 0 0 transparent; }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        #conn-dot.on, #conn-dot.off { animation: conn-pulse 2s ease-out infinite; }
+        #conn-dot.pending { animation: conn-pulse 1.1s ease-out infinite; }
+      }
 
       .summary {
         background: var(--surface);
@@ -925,7 +950,10 @@
             <button class="linkbtn" id="btn-today" type="button">Voltar ao mês atual</button>
           </div>
           <div class="appbar-actions">
-            <span id="conn-dot" title="Estado da conexão com o Firestore"></span>
+            <span class="conn-wrap">
+              <span id="conn-dot" role="status" title="Conectado à internet"></span>
+              <span id="conn-pending-badge" aria-label="Alterações aguardando envio"></span>
+            </span>
             <span class="notif-wrap">
               <button class="iconbtn" id="btn-notif" type="button" aria-label="Ver avisos de vencimento" title="Avisos de vencimento">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
@@ -1443,6 +1471,8 @@
         mostrarView("app");
         iniciarOuvintes();
         render();
+        /* se havia alterações guardadas de uma sessão offline, envia agora */
+        enviarFilaPendente();
       }
       $("btn-lock-now").addEventListener("click", function () {
         desbloqueado = false;
@@ -1453,6 +1483,223 @@
         prepararFormSenha();
         mostrarView("lock");
       });
+
+      /* ============ fila offline (outbox) ============
+         Tudo que é feito sem internet — conta criada, editada ou apagada,
+         pagamento/recebimento marcado, receita lançada e aviso — entra
+         nesta fila, guardada neste aparelho (localStorage). A mudança
+         aparece na hora na tela (aplicada na memória) e a fila é enviada
+         sozinha para o Firestore assim que a internet volta, sem a pessoa
+         precisar fazer nada. Se o envio falhar, a fila fica guardada e
+         tenta de novo sozinha quando a conexão voltar (evento "online",
+         ao reabrir/voltar ao painel e numa nova tentativa periódica). */
+      var PENDING_KEY = "dmf.pendingOps.v1";
+      var pendingOps = (function () {
+        try {
+          var v = JSON.parse(localStorage.getItem(PENDING_KEY) || "[]");
+          return Array.isArray(v) ? v : [];
+        } catch (e) { return []; }
+      })();
+      var sincronizando = false;
+      var syncRetryTimer = null;
+
+      function salvarFilaPendente() {
+        try { localStorage.setItem(PENDING_KEY, JSON.stringify(pendingOps)); } catch (e) {}
+        atualizarConnDot();
+      }
+      function novoIdLocal() {
+        return "loc" + Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+      }
+      function tsFalso(ms) {
+        return {
+          toMillis: function () { return ms; },
+          toDate: function () { return new Date(ms); }
+        };
+      }
+      /* aplica uma operação da fila sobre o estado em memória, para a
+         pessoa ver a mudança na hora mesmo sem internet */
+      function aplicarOpNaMemoria(op) {
+        var chave, i, idx;
+        if (op.kind === "contas.set") {
+          idx = -1;
+          for (i = 0; i < contas.length; i++) if (contas[i].id === op.docId) { idx = i; break; }
+          var novo = {};
+          if (idx >= 0) for (var k in contas[idx]) novo[k] = contas[idx][k];
+          for (var k2 in op.data) novo[k2] = op.data[k2];
+          novo.id = op.docId;
+          if (op.criadoEmMs) novo.criadoEm = tsFalso(op.criadoEmMs);
+          else if (idx < 0 && op.tsFields && op.tsFields.indexOf("criadoEm") >= 0) novo.criadoEm = tsFalso(op.opMs || Date.now());
+          if (idx >= 0) contas[idx] = novo; else contas.push(novo);
+        } else if (op.kind === "contas.delete") {
+          contas = contas.filter(function (c) { return c.id !== op.docId; });
+          Object.keys(pagamentos).forEach(function (key) {
+            if (key.indexOf(op.docId + "|") === 0) delete pagamentos[key];
+          });
+          Object.keys(avisos).forEach(function (key) {
+            if (key.indexOf(op.docId + "|") === 0) delete avisos[key];
+          });
+        } else if (op.kind === "pagamentos.set") {
+          pagamentos[op.data.contaId + "|" + op.data.mes] = true;
+        } else if (op.kind === "pagamentos.delete") {
+          delete pagamentos[op.contaId + "|" + op.mes];
+        } else if (op.kind === "avisos.set") {
+          avisos[op.data.contaId + "|" + op.data.mes] = {
+            contaId: op.data.contaId,
+            mes: op.data.mes,
+            avisadoPor: op.data.avisadoPor,
+            avisadoEm: tsFalso(op.opMs || Date.now())
+          };
+        } else if (op.kind === "avisos.delete") {
+          delete avisos[op.contaId + "|" + op.mes];
+        }
+      }
+      function aplicarFilaSobreEstado() {
+        pendingOps.forEach(function (op) { aplicarOpNaMemoria(op); });
+      }
+      /* monta os dados reais da operação: campos de data/hora do servidor
+         entram como serverTimestamp e a criação preservada vira Date */
+      function materializarDados(op) {
+        var dados = {};
+        for (var k in op.data) dados[k] = op.data[k];
+        (op.tsFields || []).forEach(function (campo) {
+          dados[campo] = firebase.firestore.FieldValue.serverTimestamp();
+        });
+        if (op.kind === "contas.set" && op.criadoEmMs && (op.tsFields || []).indexOf("criadoEm") < 0) dados.criadoEm = new Date(op.criadoEmMs);
+        return dados;
+      }
+      function executarOpNoFirestore(op) {
+        if (op.kind === "contas.set") {
+          return db.collection("contas").doc(op.docId).set(materializarDados(op));
+        }
+        if (op.kind === "contas.delete") {
+          var batch = db.batch();
+          batch.delete(db.collection("contas").doc(op.docId));
+          return db.collection("pagamentos").where("contaId", "==", op.docId).get()
+            .then(function (snap) {
+              snap.forEach(function (doc) { batch.delete(doc.ref); });
+              return db.collection("avisos").where("contaId", "==", op.docId).get();
+            })
+            .then(function (snap) {
+              snap.forEach(function (doc) { batch.delete(doc.ref); });
+              return batch.commit();
+            });
+        }
+        if (op.kind === "pagamentos.set") {
+          return db.collection("pagamentos").doc(op.docId).set(materializarDados(op));
+        }
+        if (op.kind === "pagamentos.delete") {
+          return db.collection("pagamentos").doc(op.docId).delete();
+        }
+        if (op.kind === "avisos.set") {
+          return db.collection("avisos").doc(op.docId).set(materializarDados(op));
+        }
+        if (op.kind === "avisos.delete") {
+          return db.collection("avisos").doc(op.docId).delete();
+        }
+        return Promise.resolve();
+      }
+      function enfileirarOp(op) {
+        if (!op.id) op.id = novoIdLocal();
+        if (!op.opMs) op.opMs = Date.now();
+        pendingOps.push(op);
+        salvarFilaPendente();
+        aplicarOpNaMemoria(op);
+        if (desbloqueado) render();
+      }
+      /* porta de entrada de TODAS as escritas do painel: com internet e
+         fila vazia, grava direto; sem internet (ou se a gravação falhar),
+         guarda na fila deste aparelho, mostra na hora e agenda o envio */
+      function tentarEscrita(op) {
+        if (!navigator.onLine || pendingOps.length > 0) {
+          enfileirarOp(op);
+          if (navigator.onLine) enviarFilaPendente();
+          return Promise.resolve({ queued: true });
+        }
+        return executarOpNoFirestore(op).then(function () {
+          return { queued: false };
+        }).catch(function () {
+          enfileirarOp(op);
+          agendarNovaTentativa();
+          return { queued: true };
+        });
+      }
+      function agendarNovaTentativa() {
+        if (syncRetryTimer) return;
+        syncRetryTimer = setTimeout(function () {
+          syncRetryTimer = null;
+          if (navigator.onLine) enviarFilaPendente();
+        }, 15000);
+      }
+      /* envia a fila, uma operação por vez, na ordem em que foram feitas */
+      function enviarFilaPendente() {
+        if (sincronizando || !db) { atualizarConnDot(); return; }
+        if (!navigator.onLine || pendingOps.length === 0) { atualizarConnDot(); return; }
+        sincronizando = true;
+        atualizarConnDot();
+        var op = pendingOps[0];
+        executarOpNoFirestore(op).then(function () {
+          pendingOps.shift();
+          var esvaziou = pendingOps.length === 0;
+          salvarFilaPendente();
+          sincronizando = false;
+          if (esvaziou) {
+            atualizarConnDot();
+            if (desbloqueado) toast("Tudo sincronizado — as alterações feitas offline foram enviadas.");
+          } else {
+            enviarFilaPendente();
+          }
+        }).catch(function () {
+          /* erro ao enviar: a operação continua na fila e tenta de novo
+             sozinha quando a conexão voltar */
+          sincronizando = false;
+          atualizarConnDot();
+          agendarNovaTentativa();
+        });
+      }
+      setInterval(function () {
+        if (navigator.onLine && pendingOps.length > 0 && !sincronizando) enviarFilaPendente();
+      }, 20000);
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden && navigator.onLine && pendingOps.length > 0) enviarFilaPendente();
+      });
+
+      /* ============ indicador de conexão (estado de rede do aparelho) ============
+         Usa navigator.onLine e os eventos online/offline do próprio aparelho:
+         funciona offline, sem consultar nenhum servidor. Verde = conectado,
+         vermelho = sem internet, âmbar com contador = sincronização
+         pendente (há alterações guardadas aguardando envio); o pulso vem
+         do CSS. Quando a fila esvazia, volta a mostrar conectado. */
+      function atualizarConnDot() {
+        var dot = $("conn-dot");
+        if (!dot) return;
+        var pend = pendingOps.length;
+        var badge = $("conn-pending-badge");
+        if (badge) {
+          badge.textContent = pend > 99 ? "99+" : String(pend);
+          badge.classList.toggle("show", pend > 0);
+        }
+        dot.classList.remove("on", "off", "pending");
+        if (pend > 0) {
+          dot.classList.add("pending");
+          dot.title = sincronizando
+            ? "Enviando as alterações guardadas…"
+            : (navigator.onLine
+              ? "Sincronização pendente — " + pend + (pend === 1 ? " alteração aguardando" : " alterações aguardando") + " envio"
+              : "Sem internet — " + pend + (pend === 1 ? " alteração guardada" : " alterações guardadas") + " neste aparelho; o envio é automático quando a internet voltar");
+        } else if (navigator.onLine) {
+          dot.classList.add("on");
+          dot.title = "Conectado à internet";
+        } else {
+          dot.classList.add("off");
+          dot.title = "Sem internet — o painel continua funcionando offline; o que você fizer fica guardado neste aparelho e é enviado sozinho quando a internet voltar";
+        }
+      }
+      window.addEventListener("online", function () {
+        atualizarConnDot();
+        enviarFilaPendente();
+      });
+      window.addEventListener("offline", atualizarConnDot);
+      atualizarConnDot();
 
       /* ================= firestore ================= */
       function iniciarOuvintes() {
@@ -1465,10 +1712,9 @@
             d.id = doc.id;
             contas.push(d);
           });
-          $("conn-dot").className = "on";
+          aplicarFilaSobreEstado();
           if (desbloqueado) render();
         }, function (err) {
-          $("conn-dot").className = "err";
           toast("Erro ao sincronizar as contas: " + (err && err.message ? err.message : err));
         });
         db.collection("pagamentos").onSnapshot(function (snap) {
@@ -1477,6 +1723,7 @@
             var d = doc.data();
             if (d.contaId && d.mes) pagamentos[d.contaId + "|" + d.mes] = true;
           });
+          aplicarFilaSobreEstado();
           if (desbloqueado) render();
         }, function (err) {
           toast("Erro ao sincronizar os pagamentos: " + (err && err.message ? err.message : err));
@@ -1487,6 +1734,7 @@
             var d = doc.data();
             if (d.contaId && d.mes) avisos[d.contaId + "|" + d.mes] = d;
           });
+          aplicarFilaSobreEstado();
           if (desbloqueado) render();
         }, function (err) {
           toast("Erro ao sincronizar os avisos: " + (err && err.message ? err.message : err));
@@ -1926,16 +2174,15 @@
       function alternarPago(conta, mesRef) {
         var mesPagamento = mesRef || mesVisivel;
         var docId = conta.id + "_" + mesPagamento;
-        var ref = db.collection("pagamentos").doc(docId);
-        var ehReceita = conta.natureza === "receita";
         if (pagamentos[conta.id + "|" + mesPagamento]) {
-          ref.delete().catch(function (e) { toast("Erro ao desmarcar: " + e.message); });
+          tentarEscrita({ kind: "pagamentos.delete", docId: docId, contaId: conta.id, mes: mesPagamento });
         } else {
-          ref.set({
-            contaId: conta.id,
-            mes: mesPagamento,
-            pagoEm: firebase.firestore.FieldValue.serverTimestamp()
-          }).catch(function (e) { toast("Erro ao marcar como " + (ehReceita ? "recebida" : "paga") + ": " + e.message); });
+          tentarEscrita({
+            kind: "pagamentos.set",
+            docId: docId,
+            data: { contaId: conta.id, mes: mesPagamento },
+            tsFields: ["pagoEm"]
+          });
         }
       }
 
@@ -1944,7 +2191,7 @@
       /* ================= aviso manual da conta ("Avisar") ================= */
       var ULTIMO_AVISADOR_KEY = "dmf.ultimoAvisador";
       function cancelarAviso(contaId, mes) {
-        return db.collection("avisos").doc(contaId + "_" + mes).delete();
+        return tentarEscrita({ kind: "avisos.delete", docId: contaId + "_" + mes, contaId: contaId, mes: mes });
       }
       function alternarAviso(conta) {
         if (avisos[conta.id + "|" + mesVisivel]) {
@@ -1978,17 +2225,17 @@
         $("btn-enviar-aviso").addEventListener("click", function () {
           var quem = document.querySelector('input[name="f-quem-avisa"]:checked').value;
           try { localStorage.setItem(ULTIMO_AVISADOR_KEY, quem); } catch (e) {}
-          db.collection("avisos").doc(conta.id + "_" + mesVisivel).set({
-            contaId: conta.id,
-            mes: mesVisivel,
-            avisadoPor: quem,
-            avisadoEm: firebase.firestore.FieldValue.serverTimestamp()
-          }).then(function () {
+          tentarEscrita({
+            kind: "avisos.set",
+            docId: conta.id + "_" + mesVisivel,
+            data: { contaId: conta.id, mes: mesVisivel, avisadoPor: quem },
+            tsFields: ["avisadoEm"]
+          }).then(function (res) {
             registrarAvisoCriado(conta.id, mesVisivel);
             fecharModal();
-            toast("Aviso enviado! Ele aparece em destaque para todos no painel.");
-          }).catch(function (e) {
-            toast("Erro ao enviar o aviso: " + e.message);
+            toast(res && res.queued
+              ? "Aviso guardado neste aparelho — será enviado quando a internet voltar."
+              : "Aviso enviado! Ele aparece em destaque para todos no painel.");
           });
         });
       }
@@ -2127,8 +2374,7 @@
           natureza: natureza,
           dono: dono,
           categoria: $("f-categoria").value.trim(),
-          observacoes: $("f-obs").value.trim(),
-          atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
+          observacoes: $("f-obs").value.trim()
         };
         if (tipo === "parcelada") {
           var total = parseInt($("f-parcelas").value, 10);
@@ -2143,21 +2389,26 @@
           if (!m) return falhar("Escolha o mês da " + substantivo + ".");
           dados.mes = m;
         }
-        var prom;
+        var op = {
+          kind: "contas.set",
+          docId: editandoId || novoIdLocal(),
+          data: dados,
+          tsFields: ["atualizadoEm"]
+        };
         if (editandoId) {
           var original = null;
           contas.forEach(function (c) { if (c.id === editandoId) original = c; });
-          if (original && original.criadoEm) dados.criadoEm = original.criadoEm;
-          prom = db.collection("contas").doc(editandoId).set(dados);
+          if (original && original.criadoEm && typeof original.criadoEm.toMillis === "function") {
+            op.criadoEmMs = original.criadoEm.toMillis();
+          }
         } else {
-          dados.criadoEm = firebase.firestore.FieldValue.serverTimestamp();
-          prom = db.collection("contas").add(dados);
+          op.tsFields.push("criadoEm");
         }
-        prom.then(function () {
+        var eraEdicao = !!editandoId;
+        tentarEscrita(op).then(function (res) {
           fecharModal();
-          toast(editandoId ? (ehRec ? "Receita atualizada." : "Conta atualizada.") : (ehRec ? "Receita adicionada." : "Conta adicionada."));
-        }).catch(function (e) {
-          falhar("Erro ao salvar: " + e.message);
+          var msgBase = eraEdicao ? (ehRec ? "Receita atualizada." : "Conta atualizada.") : (ehRec ? "Receita adicionada." : "Conta adicionada.");
+          toast(res && res.queued ? msgBase + " Guardada neste aparelho — será enviada quando a internet voltar." : msgBase);
         });
       }
 
@@ -2175,19 +2426,11 @@
         );
         $("btn-cancelar-apagar").addEventListener("click", fecharModal);
         $("btn-confirmar-apagar").addEventListener("click", function () {
-          var batch = db.batch();
-          batch.delete(db.collection("contas").doc(conta.id));
-          db.collection("pagamentos").where("contaId", "==", conta.id).get()
-            .then(function (snap) {
-              snap.forEach(function (doc) { batch.delete(doc.ref); });
-              return db.collection("avisos").where("contaId", "==", conta.id).get();
-            })
-            .then(function (snap) {
-              snap.forEach(function (doc) { batch.delete(doc.ref); });
-              return batch.commit();
-            })
-            .then(function () { fecharModal(); toast(ehRec ? "Receita apagada." : "Conta apagada."); })
-            .catch(function (e) { toast("Erro ao apagar: " + e.message); });
+          tentarEscrita({ kind: "contas.delete", docId: conta.id }).then(function (res) {
+            fecharModal();
+            var msgBase = ehRec ? "Receita apagada." : "Conta apagada.";
+            toast(res && res.queued ? msgBase + " A exclusão será enviada quando a internet voltar." : msgBase);
+          });
         });
       }
 
@@ -2794,20 +3037,26 @@
             natureza: p.natureza,
             dono: p.dono,
             categoria: p.categoria,
-            observacoes: "Adicionado pelo assistente Muse",
-            criadoEm: firebase.firestore.FieldValue.serverTimestamp(),
-            atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
+            observacoes: "Adicionado pelo assistente Muse"
           };
           if (p.tipo === "parcelada") {
             dados.parcelasTotal = p.parcelasTotal;
             dados.mesInicio = mesVisivel;
           }
           if (p.tipo === "unica") dados.mes = mesVisivel;
-          db.collection("contas").add(dados).then(function () {
-            msgAssistente("bot", "Pronto! " + (ehRec ? "Receita" : "Conta") + " “" + p.nome + "” de " + fmtBRL.format(p.valor) + " adicionada. Ela já aparece na lista do mês.");
-            toast(ehRec ? "Receita adicionada pelo assistente." : "Conta adicionada pelo assistente.");
-          }).catch(function (e) {
-            msgAssistente("bot", "Não consegui salvar: " + (e && e.message ? e.message : "erro inesperado") + ". Tente de novo.");
+          tentarEscrita({
+            kind: "contas.set",
+            docId: novoIdLocal(),
+            data: dados,
+            tsFields: ["criadoEm", "atualizadoEm"]
+          }).then(function (res) {
+            if (res && res.queued) {
+              msgAssistente("bot", "Pronto! " + (ehRec ? "Receita" : "Conta") + " “" + p.nome + "” de " + fmtBRL.format(p.valor) + " guardada neste aparelho — ela já aparece na lista e será enviada para o banco quando a internet voltar.");
+              toast(ehRec ? "Receita guardada — envio pendente." : "Conta guardada — envio pendente.");
+            } else {
+              msgAssistente("bot", "Pronto! " + (ehRec ? "Receita" : "Conta") + " “" + p.nome + "” de " + fmtBRL.format(p.valor) + " adicionada. Ela já aparece na lista do mês.");
+              toast(ehRec ? "Receita adicionada pelo assistente." : "Conta adicionada pelo assistente.");
+            }
           });
         });
       }
