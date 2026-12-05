@@ -8,6 +8,11 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 46 — 05/12/2026 — resumos do topo viram filtros clicáveis — commit `b23016d5`
+- Solicitação: "Faz assim, os resumos no topo serão filtros clicaveis, tipo a pagar ele mostra se clicar as a pagar, e a mesma coisa nos demais saldos exemplo pagas, recebidas, vencidas"
+- Os resumos do topo agora filtram a lista ao tocar: "Receitas do mês" mostra só receitas, "Despesas do mês" só despesas, "Recebido" só as receitas recebidas, "Já pago" só as despesas pagas, "Falta pagar" só as contas a pagar. Novo resumo "Vencidas" com o total das contas atrasadas (em vermelho quando há alguma) mostra só as vencidas. O resumo ativo fica destacado, a página rola até a lista, tocar de novo no mesmo resumo desfaz o filtro, e o filtro combina com a busca e a categoria. Os botões Todas/Pagas/Pendentes ganharam "Vencidas" e o "Limpar filtros" limpa também o filtro do resumo.
+- O "Saldo previsto" também virou botão: tocar nele limpa todos os filtros (busca, categoria, situação e resumos) e mostra o mês inteiro de novo; quando há filtro ativo, aparece um selo "Ver tudo" ao lado dele.
+
 ## Build 45 — 05/12/2026 — registro do dono criado e regra de criação simplificada (regras publicadas no console 16:46, sem commit no repo)
 - Solicitação: continuação de "Autoriza meu email" — o painel ainda negava o acesso (permission-denied)
 - Causa encontrada: a regra de criação do documento meta/acesso exigia uma verificação (acessoExists) que falhava — o simulador de regras e a criação pelo console confirmaram o erro. Criado o documento meta/acesso com Bruno como dono (donoUid da conta brunoplimapa@gmail.com) e simplificada a regra de criação (só exige login Google e donoUid igual ao usuário). Regras republicadas e retestadas: o automático continua lendo, anônimo e sem login continuam negados.
