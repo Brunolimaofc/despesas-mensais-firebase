@@ -1203,7 +1203,7 @@
       var senhaHashSalva = null;     // hash vindo de meta/painel (null = ainda não criada)
       var modoSenha = "enter";       // "enter" | "create"
       var editandoId = null;
-      var filtroDono = "geral";      // aba ativa: "geral" | "bruno" | "poliane"
+      var filtroDono = "geral";      // aba ativa: "geral" (todas juntas) | "bruno" | "poliane"
 
       /* ================= password ================= */
       function hashSimples(str) {
@@ -1490,7 +1490,9 @@
         $("month-title").textContent = rotuloMes(mesVisivel);
         $("btn-today").classList.toggle("show", mesVisivel !== mesAtualStr());
         var lista = ocorrenciasDoMes(mesVisivel).filter(function (oc) {
-          return donoDe(oc.conta) === filtroDono;
+          // Aba "Contas gerais" = todas juntas (gerais + Bruno + Poliane);
+          // as abas Bruno e Poliane mostram só as de cada um.
+          return filtroDono === "geral" || donoDe(oc.conta) === filtroDono;
         });
         var receitas = [], despesas = [];
         lista.forEach(function (oc) { (oc.receita ? receitas : despesas).push(oc); });
