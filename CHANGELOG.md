@@ -8,6 +8,10 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 38 — 05/12/2026 — commit `5d7a099f`
+- Solicitação: "Tira o histórico de versões do painel"
+- Item "Histórico de versões" removido do menu "..." do painel; o registro de versões continua no CHANGELOG.md no GitHub.
+
 ## Build 37 — 05/12/2026 — commit `a8793d89`
 - Solicitação: "Eu quero este ícone aqui" (carteira roxa com notas verdes)
 - Ícone do painel trocado pelo ícone da vitrine: carteira roxa com notas verdes sobre fundo escuro, na tela de login e em todos os ícones de instalação do app. Publicado junto com os Builds 35 e 36.
