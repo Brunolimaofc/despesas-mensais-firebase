@@ -436,6 +436,37 @@
       }
       .summary-hero .stat-label { font-size: 13px; }
       .summary-hero .stat-label::before { display: none; }
+      /* Saldo previsto clicável: tocar limpa todos os filtros e mostra tudo */
+      button.summary-hero {
+        appearance: none;
+        display: block;
+        width: 100%;
+        border: none;
+        border-bottom: 1px solid var(--line);
+        font: inherit;
+        color: inherit;
+        text-align: left;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        transition: box-shadow 0.15s ease, filter 0.15s ease;
+      }
+      button.summary-hero:hover { filter: brightness(1.04); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--brand) 45%, transparent); }
+      button.summary-hero:active { filter: brightness(0.98); }
+      .hero-top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .hero-ver-tudo {
+        display: none;
+        align-items: center;
+        flex: none;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--brand);
+        color: var(--on-brand);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+      }
+      button.summary-hero.filtros-ativos .hero-ver-tudo { display: inline-flex; }
       #sum-saldo {
         display: block;
         margin-top: 4px;
@@ -448,21 +479,41 @@
       #sum-saldo.ok { color: var(--brand); }
       #sum-saldo.neg { color: var(--danger); }
       .summary-body { padding: 16px 20px 18px; }
-      .summary-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px 12px; }
+      .summary-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px 12px; }
       .stat { display: grid; gap: 3px; align-content: start; min-width: 0; }
-      .stat.span-3 { grid-column: span 3; }
-      .stat.span-2 { grid-column: span 2; }
+      .stat.span-3 { grid-column: span 6; }
+      .stat.span-2 { grid-column: span 3; }
       .stat-label { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-2); }
       .stat-label::before { content: ""; width: 7px; height: 7px; flex: none; border-radius: 999px; background: var(--ink-2); }
       .stat-label.dot-in::before { background: var(--brand); }
       .stat-label.dot-out::before { background: var(--danger); }
       .stat-label.dot-warn::before { background: var(--warn); }
+      .stat-label.dot-late::before { background: var(--danger); }
       .stat strong { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 19px; font-weight: 600; white-space: nowrap; }
       .stat strong.ok { color: var(--brand); }
       .stat strong.neg { color: var(--danger); }
       .stat-falta { background: var(--surface-2); border-radius: 10px; padding: 8px 10px; }
       .stat-falta.has-falta { background: var(--warn-soft); }
       .stat-falta.has-falta strong { color: var(--warn); }
+      /* resumos clicáveis: cada valor do resumo filtra a lista de contas */
+      button.stat-filter {
+        appearance: none;
+        border: none;
+        border-radius: 10px;
+        padding: 8px 10px;
+        background: transparent;
+        color: inherit;
+        text-align: left;
+        -webkit-tap-highlight-color: transparent;
+        transition: background 0.15s ease, box-shadow 0.15s ease;
+      }
+      button.stat-filter:hover { background: var(--surface-2); }
+      button.stat-filter.stat-falta:hover { background: var(--brand-soft); }
+      button.stat-filter.active {
+        background: var(--brand-soft);
+        box-shadow: inset 0 0 0 2px var(--brand);
+      }
+      .summary-hint { margin: 12px 0 0; font-size: 12.5px; color: var(--ink-2); }
       .progress-row { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
       .progress { flex: 1; height: 9px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
       #progress-bar { height: 100%; width: 0%; background: var(--brand); border-radius: 999px; transition: width 0.35s ease; }
@@ -473,8 +524,8 @@
         #sum-saldo { font-size: 28px; }
         .summary-body { padding: 14px 16px 16px; }
         .summary-grid { gap: 12px 8px; }
-        .summary-grid .stat:nth-child(3), .summary-grid .stat:nth-child(4) { grid-column: span 3; }
-        .summary-grid .stat-falta { grid-column: span 6; }
+        .summary-grid .stat:nth-child(3), .summary-grid .stat:nth-child(4) { grid-column: span 6; }
+        .summary-grid .stat-falta, .summary-grid .stat-vencidas { grid-column: span 6; }
         .stat strong { font-size: 15.5px; }
         .stat-label { font-size: 11px; letter-spacing: 0.03em; }
       }
@@ -727,6 +778,7 @@
         padding: 12px;
         margin-bottom: 14px;
         display: grid; gap: 10px;
+        scroll-margin-top: calc(88px + env(safe-area-inset-top, 0px));
       }
       .search-wrap { position: relative; }
       .search-wrap svg {
@@ -1247,33 +1299,41 @@
 
         <div class="dash">
         <div class="summary">
-          <div class="summary-hero">
-            <span class="stat-label">Saldo previsto</span>
+          <button type="button" class="summary-hero" id="btn-saldo-tudo" title="Mostrar todas as contas e receitas do mês" aria-label="Saldo previsto. Toque para limpar os filtros e mostrar todas as contas e receitas do mês">
+            <span class="hero-top-row">
+              <span class="stat-label">Saldo previsto</span>
+              <span class="hero-ver-tudo" aria-hidden="true">Ver tudo</span>
+            </span>
             <strong id="sum-saldo">R$ 0,00</strong>
-          </div>
+          </button>
           <div class="summary-body">
             <div class="summary-grid">
-              <div class="stat span-3">
+              <button type="button" class="stat span-3 stat-filter" data-resumo-filtro="receitas" aria-pressed="false" title="Ver só as receitas do mês">
                 <span class="stat-label dot-in">Receitas do mês</span>
                 <strong id="sum-receitas" class="ok">R$ 0,00</strong>
-              </div>
-              <div class="stat span-3">
+              </button>
+              <button type="button" class="stat span-3 stat-filter" data-resumo-filtro="despesas" aria-pressed="false" title="Ver só as despesas do mês">
                 <span class="stat-label dot-out">Despesas do mês</span>
                 <strong id="sum-despesas">R$ 0,00</strong>
-              </div>
-              <div class="stat span-2">
+              </button>
+              <button type="button" class="stat span-2 stat-filter" data-resumo-filtro="recebidas" aria-pressed="false" title="Ver só as receitas já recebidas">
                 <span class="stat-label dot-in">Recebido</span>
                 <strong id="sum-recebido" class="ok">R$ 0,00</strong>
-              </div>
-              <div class="stat span-2">
+              </button>
+              <button type="button" class="stat span-2 stat-filter" data-resumo-filtro="desp-pagas" aria-pressed="false" title="Ver só as contas já pagas">
                 <span class="stat-label">Já pago</span>
                 <strong id="sum-pago" class="ok">R$ 0,00</strong>
-              </div>
-              <div class="stat span-2 stat-falta" id="stat-falta">
+              </button>
+              <button type="button" class="stat span-2 stat-falta stat-filter" id="stat-falta" data-resumo-filtro="a-pagar" aria-pressed="false" title="Ver só as contas a pagar">
                 <span class="stat-label dot-warn">Falta pagar</span>
                 <strong id="sum-falta">R$ 0,00</strong>
-              </div>
+              </button>
+              <button type="button" class="stat span-2 stat-vencidas stat-filter" data-resumo-filtro="vencidas" aria-pressed="false" title="Ver só as contas vencidas">
+                <span class="stat-label dot-late">Vencidas</span>
+                <strong id="sum-vencidas">R$ 0,00</strong>
+              </button>
             </div>
+            <p class="summary-hint">Toque em um valor para ver só aquelas contas. Toque no Saldo previsto para ver tudo de novo.</p>
             <div class="progress-row">
               <div class="progress"><div id="progress-bar"></div></div>
               <span id="progress-pct"></span>
@@ -2454,6 +2514,10 @@
       var filtroBusca = "";
       var filtroCategoria = "";        // "" = todas as categorias
       var filtroSituacao = "todas";    // "todas" | "pagas" | "pendentes"
+      /* filtro vindo dos resumos clicáveis do topo: "" = nenhum;
+         "receitas" | "despesas" | "recebidas" | "desp-pagas" | "a-pagar" | "vencidas".
+         É exclusivo com o filtro de situação da barra: ligar um desliga o outro. */
+      var filtroResumo = "";
       var categoriasFiltroAssinatura = "";
 
       /* ================= modo de seleção (marcar várias de uma vez) =================
@@ -2476,6 +2540,12 @@
         if (filtroCategoria && categoriaDe(oc.conta) !== filtroCategoria) return false;
         if (filtroSituacao === "pagas" && !oc.pago) return false;
         if (filtroSituacao === "pendentes" && oc.pago) return false;
+        if (filtroResumo === "receitas" && !oc.receita) return false;
+        if (filtroResumo === "despesas" && oc.receita) return false;
+        if (filtroResumo === "recebidas" && !(oc.receita && oc.pago)) return false;
+        if (filtroResumo === "desp-pagas" && !(!oc.receita && oc.pago)) return false;
+        if (filtroResumo === "a-pagar" && !(!oc.receita && !oc.pago)) return false;
+        if (filtroResumo === "vencidas" && !oc.atrasada) return false;
         return true;
       }
       /* o select de categorias lista as categorias presentes no mês/aba;
@@ -2500,18 +2570,36 @@
         sel.innerHTML = html;
         sel.value = filtroCategoria;
       }
+      /* mantém o destaque visual dos botões de situação e dos resumos
+         clicáveis de acordo com o filtro ativo no momento */
+      function sincronizarBotoesFiltro() {
+        Array.prototype.forEach.call(document.querySelectorAll("[data-situacao]"), function (b) {
+          var ativo = b.getAttribute("data-situacao") === filtroSituacao;
+          b.classList.toggle("selected", ativo);
+          b.setAttribute("aria-pressed", ativo ? "true" : "false");
+        });
+        Array.prototype.forEach.call(document.querySelectorAll("[data-resumo-filtro]"), function (b) {
+          var ativo = b.getAttribute("data-resumo-filtro") === filtroResumo;
+          b.classList.toggle("active", ativo);
+          b.setAttribute("aria-pressed", ativo ? "true" : "false");
+        });
+        /* o Saldo previsto mostra o selo "Ver tudo" quando há algum filtro
+           ativo — tocar nele limpa todos os filtros */
+        var heroSaldo = $("btn-saldo-tudo");
+        if (heroSaldo) {
+          var algumFiltro = filtroBusca.trim() !== "" || filtroCategoria !== "" || filtroSituacao !== "todas" || filtroResumo !== "";
+          heroSaldo.classList.toggle("filtros-ativos", algumFiltro);
+        }
+      }
       function limparFiltros() {
         filtroBusca = "";
         filtroCategoria = "";
         filtroSituacao = "todas";
+        filtroResumo = "";
         $("busca-input").value = "";
         var sel = $("filtro-categoria");
         if (sel) sel.value = "";
-        Array.prototype.forEach.call(document.querySelectorAll("[data-situacao]"), function (b) {
-          var ativo = b.getAttribute("data-situacao") === "todas";
-          b.classList.toggle("selected", ativo);
-          b.setAttribute("aria-pressed", ativo ? "true" : "false");
-        });
+        sincronizarBotoesFiltro();
         render();
       }
 
@@ -2531,12 +2619,12 @@
           totRec += v;
           if (oc.pago) { recebido += v; recCount++; }
         });
-        var totDesp = 0, pago = 0, atrasadas = 0, pagasCount = 0;
+        var totDesp = 0, pago = 0, atrasadas = 0, atrasadasTotal = 0, pagasCount = 0;
         despesas.forEach(function (oc) {
           var v = Number(oc.conta.valor) || 0;
           totDesp += v;
           if (oc.pago) { pago += v; pagasCount++; }
-          if (oc.atrasada) atrasadas++;
+          if (oc.atrasada) { atrasadas++; atrasadasTotal += v; }
         });
         $("sum-receitas").textContent = fmtBRL.format(totRec);
         $("sum-despesas").textContent = fmtBRL.format(totDesp);
@@ -2549,6 +2637,9 @@
         var falta = totDesp - pago;
         $("sum-falta").textContent = fmtBRL.format(falta);
         $("stat-falta").classList.toggle("has-falta", falta > 0);
+        var vencEl = $("sum-vencidas");
+        vencEl.textContent = fmtBRL.format(atrasadasTotal);
+        vencEl.className = atrasadas > 0 ? "neg" : "";
         var pctPago = totDesp > 0 ? Math.round((pago / totDesp) * 100) : 0;
         $("progress-bar").style.width = pctPago + "%";
         $("progress-pct").textContent = totDesp > 0 ? pctPago + "% pago" : "";
@@ -2575,7 +2666,7 @@
         }
         var visReceitas = [], visDespesas = [];
         visiveis.forEach(function (oc) { (oc.receita ? visReceitas : visDespesas).push(oc); });
-        var filtrosAtivos = filtroBusca.trim() !== "" || filtroCategoria !== "" || filtroSituacao !== "todas";
+        var filtrosAtivos = filtroBusca.trim() !== "" || filtroCategoria !== "" || filtroSituacao !== "todas" || filtroResumo !== "";
         var contagem = [];
         if (visDespesas.length) contagem.push(visDespesas.length === 1 ? "1 conta" : visDespesas.length + " contas");
         if (visReceitas.length) contagem.push(visReceitas.length === 1 ? "1 receita" : visReceitas.length + " receitas");
@@ -2583,6 +2674,8 @@
           ? (contagem.length ? contagem.join(" • ") + " • " : "") + "mostrando " + visiveis.length + " de " + lista.length
           : contagem.join(" • ");
         $("btn-limpar-filtros").hidden = !filtrosAtivos;
+        var heroSaldoEl = $("btn-saldo-tudo");
+        if (heroSaldoEl) heroSaldoEl.classList.toggle("filtros-ativos", filtrosAtivos);
         $("empty-state").hidden = lista.length !== 0;
         $("filtro-vazio").hidden = !(lista.length > 0 && visiveis.length === 0);
         if (lista.length === 0) {
@@ -3267,14 +3360,33 @@
       Array.prototype.forEach.call(document.querySelectorAll("[data-situacao]"), function (btn) {
         btn.addEventListener("click", function () {
           filtroSituacao = btn.getAttribute("data-situacao");
-          Array.prototype.forEach.call(document.querySelectorAll("[data-situacao]"), function (b) {
-            var ativo = b === btn;
-            b.classList.toggle("selected", ativo);
-            b.setAttribute("aria-pressed", ativo ? "true" : "false");
-          });
+          filtroResumo = "";
+          sincronizarBotoesFiltro();
           render();
         });
       });
+      /* resumos clicáveis do topo: tocar em um valor filtra a lista por ele;
+         tocar de novo no mesmo valor volta a mostrar tudo */
+      Array.prototype.forEach.call(document.querySelectorAll("[data-resumo-filtro]"), function (btn) {
+        btn.addEventListener("click", function () {
+          var valor = btn.getAttribute("data-resumo-filtro");
+          filtroResumo = filtroResumo === valor ? "" : valor;
+          if (filtroResumo !== "") filtroSituacao = "todas";
+          sincronizarBotoesFiltro();
+          render();
+          if (filtroResumo !== "") {
+            var alvo = $("filterbar");
+            if (alvo && alvo.scrollIntoView) {
+              var reduz = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+              alvo.scrollIntoView({ behavior: reduz ? "auto" : "smooth", block: "start" });
+            }
+          }
+        });
+      });
+      /* Saldo previsto clicável: tocar limpa todos os filtros (busca,
+         categoria, situação e resumo) e volta a mostrar todas as contas
+         e receitas do mês */
+      $("btn-saldo-tudo").addEventListener("click", limparFiltros);
       $("btn-limpar-filtros").addEventListener("click", limparFiltros);
       $("btn-limpar-filtros-vazio").addEventListener("click", limparFiltros);
 
