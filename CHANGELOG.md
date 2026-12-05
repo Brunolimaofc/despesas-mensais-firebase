@@ -8,6 +8,10 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 39 — 05/12/2026 — commit `6ff0e224`
+- Solicitação: "Remove comparação entre meses"
+- Comparação entre meses removida do painel; o Resumo do ano foi mantido como seção própria.
+
 ## Build 38 — 05/12/2026 — commit `5d7a099f`
 - Solicitação: "Tira o histórico de versões do painel"
 - Item "Histórico de versões" removido do menu "..." do painel; o registro de versões continua no CHANGELOG.md no GitHub.
