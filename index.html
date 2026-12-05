@@ -401,7 +401,7 @@
       #conn-dot.on { --dot: var(--online); }
       #conn-dot.off { --dot: var(--offline); }
       #conn-dot.pending { --dot: var(--warn); }
-      .conn-wrap { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+      .conn-wrap { display: inline-flex; align-items: center; gap: 6px; flex: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
       #conn-pending-badge {
         display: none;
         min-width: 20px; height: 20px;
@@ -1174,7 +1174,7 @@
             <button class="linkbtn" id="btn-today" type="button">Voltar ao mês atual</button>
           </div>
           <div class="appbar-actions">
-            <span class="conn-wrap">
+            <span class="conn-wrap" role="button" tabindex="0" aria-label="Sincronizar agora" title="Tocar para sincronizar agora">
               <span id="conn-dot" role="status" title="Conectado à internet"></span>
               <span id="conn-pending-badge" aria-label="Alterações aguardando envio"></span>
             </span>
@@ -2300,16 +2300,33 @@
         aplicarOpNaMemoria(op);
         if (desbloqueado) render();
       }
-      /* porta de entrada de TODAS as escritas do painel: com internet e
-         fila vazia, grava direto; sem internet (ou se a gravação falhar),
-         guarda na fila deste aparelho, mostra na hora e agenda o envio */
+      /* tempo limite de cada tentativa de escrita: sem internet de verdade,
+         uma escrita do Firestore pode ficar esperando indefinidamente; se
+         não responder nesse prazo, a tentativa é tratada como falha, a
+         operação continua na fila e outra tentativa é agendada — a fila
+         nunca fica travada esperando uma resposta que não vem */
+      var TEMPO_LIMITE_ESCRITA_MS = 10000;
+      function comTempoLimite(promessa) {
+        return Promise.race([
+          promessa,
+          new Promise(function (resolve, reject) {
+            setTimeout(function () { reject(new Error("tempo limite da escrita")); }, TEMPO_LIMITE_ESCRITA_MS);
+          })
+        ]);
+      }
+      /* porta de entrada de TODAS as escritas do painel: com a fila vazia,
+         grava direto; se a gravação falhar, guarda na fila deste aparelho,
+         mostra na hora e agenda o envio. NUNCA depende de navigator.onLine:
+         no aplicativo instalado ele pode dizer "offline" mesmo com
+         internet, e aí nada era tentado e a fila nunca esvaziava — quem
+         decide é o resultado real da tentativa */
       function tentarEscrita(op) {
-        if (!navigator.onLine || pendingOps.length > 0) {
+        if (pendingOps.length > 0) {
           enfileirarOp(op);
-          if (navigator.onLine) enviarFilaPendente();
+          enviarFilaPendente();
           return Promise.resolve({ queued: true });
         }
-        return executarOpNoFirestore(op).then(function () {
+        return comTempoLimite(executarOpNoFirestore(op)).then(function () {
           return { queued: false };
         }).catch(function () {
           enfileirarOp(op);
@@ -2321,17 +2338,20 @@
         if (syncRetryTimer) return;
         syncRetryTimer = setTimeout(function () {
           syncRetryTimer = null;
-          if (navigator.onLine) enviarFilaPendente();
+          enviarFilaPendente();
         }, 15000);
       }
-      /* envia a fila, uma operação por vez, na ordem em que foram feitas */
+      /* envia a fila, uma operação por vez, na ordem em que foram feitas.
+         Tenta sempre que houver algo pendente, sem olhar navigator.onLine:
+         se faltar internet de verdade, a tentativa falha (ou estoura o
+         tempo limite), a operação continua na fila e tenta de novo sozinha */
       function enviarFilaPendente() {
         if (sincronizando || !db) { atualizarConnDot(); return; }
-        if (!navigator.onLine || pendingOps.length === 0) { atualizarConnDot(); return; }
+        if (pendingOps.length === 0) { atualizarConnDot(); return; }
         sincronizando = true;
         atualizarConnDot();
         var op = pendingOps[0];
-        executarOpNoFirestore(op).then(function () {
+        comTempoLimite(executarOpNoFirestore(op)).then(function () {
           pendingOps.shift();
           var esvaziou = pendingOps.length === 0;
           salvarFilaPendente();
@@ -2344,17 +2364,17 @@
           }
         }).catch(function () {
           /* erro ao enviar: a operação continua na fila e tenta de novo
-             sozinha quando a conexão voltar */
+             sozinha na próxima tentativa automática */
           sincronizando = false;
           atualizarConnDot();
           agendarNovaTentativa();
         });
       }
       setInterval(function () {
-        if (navigator.onLine && pendingOps.length > 0 && !sincronizando) enviarFilaPendente();
+        if (pendingOps.length > 0 && !sincronizando) enviarFilaPendente();
       }, 20000);
       document.addEventListener("visibilitychange", function () {
-        if (!document.hidden && navigator.onLine && pendingOps.length > 0) enviarFilaPendente();
+        if (!document.hidden && pendingOps.length > 0) enviarFilaPendente();
       });
 
       /* ============ indicador de conexão (estado de rede do aparelho) ============
@@ -2393,6 +2413,25 @@
         enviarFilaPendente();
       });
       window.addEventListener("offline", atualizarConnDot);
+      /* tocar no ponto de conexão força uma tentativa de sincronização
+         agora, sem esperar a próxima tentativa automática */
+      var connWrap = document.querySelector(".conn-wrap");
+      if (connWrap) {
+        var forcarSincronizacao = function () {
+          if (pendingOps.length > 0) {
+            enviarFilaPendente();
+          } else {
+            atualizarConnDot();
+          }
+        };
+        connWrap.addEventListener("click", forcarSincronizacao);
+        connWrap.addEventListener("keydown", function (ev) {
+          if (ev.key === "Enter" || ev.key === " ") {
+            ev.preventDefault();
+            forcarSincronizacao();
+          }
+        });
+      }
       atualizarConnDot();
 
       /* ================= firestore ================= */
