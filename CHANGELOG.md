@@ -8,6 +8,10 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 44 — 05/12/2026 — domínio autorizado no console (sem commit no repo)
+- Solicitação: "Autoriza meu email brunoplimapa@gmail.com" (não consegui logar)
+- O painel mostrava "Este endereço ainda não está autorizado para o login com Google no Firebase": o endereço brunolimaofc.github.io não estava na lista de domínios autorizados do Firebase Authentication. Adicionado o domínio à lista (agora: localhost, despesas-mensais-72c32.firebaseapp.com, despesas-mensais-72c32.web.app e brunolimaofc.github.io). Verificado também que o documento meta/acesso ainda não existe — ele é criado na primeira entrada, quando a primeira conta vira a dona do painel.
+
 ## Build 43 — 05/12/2026 — regras publicadas no console 16:19 (sem commit no repo)
 - Solicitação: "Faça o que achar melhor" (travamento total do banco)
 - Acesso anônimo removido por completo: sem login não se lê nada, e o token anônimo não cria mais nada. Criado um usuário só para os trabalhos automáticos (automacao-financeiro@despesas-mensais-72c32.firebaseapp.com), com acesso limitado a ler contas e pagamentos e criar contas Pix e seus pagamentos — e só ele. Os dois automáticos (importação do Pix 20h e aviso das 8h) passaram a entrar com esse usuário. Testado após a trava com 11 verificações: leitura sem login negada, leitura e criação anônimas negadas, leitura do acesso negada ao automático, leitura de contas, criação de Pix e pagamento funcionando só para o automático, e criação de conta não-Pix, alteração e exclusão negadas para ele.
