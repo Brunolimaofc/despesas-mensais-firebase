@@ -481,6 +481,31 @@
       .chip-soon { background: var(--warn-soft); color: var(--warn); }
       .bill.is-due-soon { border-color: var(--warn); }
 
+      /* ---------- filtro por dono ---------- */
+      .owner-tabs {
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        padding: 4px;
+        margin-bottom: 14px;
+      }
+      .owner-tab {
+        border: none; background: transparent;
+        border-radius: 9px;
+        min-height: 42px;
+        padding: 8px 6px;
+        font-weight: 700; font-size: 14.5px;
+        color: var(--ink-2);
+        -webkit-tap-highlight-color: transparent;
+      }
+      .owner-tab:hover { color: var(--ink); }
+      .owner-tab.selected { background: var(--brand); color: var(--on-brand); box-shadow: 0 3px 10px color-mix(in srgb, var(--brand) 30%, transparent); }
+      @media (max-width: 360px) {
+        .owner-tab { font-size: 13.5px; padding-inline: 3px; }
+      }
+      .dono-label { display: block; font-size: 13.5px; font-weight: 600; color: var(--ink-2); margin-bottom: 6px; }
+
       .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; margin-bottom: 14px; flex-wrap: wrap; }
       .toolbar .count { color: var(--ink-2); font-size: 14.5px; font-weight: 600; line-height: 1.35; }
       .toolbar-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
@@ -539,6 +564,7 @@
         white-space: nowrap;
       }
       .chip-parcela { background: var(--brand-soft); color: var(--brand); }
+      .chip-dono { background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); padding: 2px 8px; }
       .chip-late { background: var(--danger-soft); color: var(--danger); }
       .bill-meta { color: var(--ink-2); font-size: 13.5px; margin-top: 2px; }
       .bill-notes { color: var(--ink-2); font-size: 13.5px; margin-top: 3px; font-style: italic; overflow-wrap: anywhere; }
@@ -920,6 +946,12 @@
           <p class="alerts-hint" id="alerts-hint" hidden></p>
         </div>
 
+        <div class="owner-tabs" role="tablist" aria-label="Filtrar contas por dono">
+          <button type="button" class="owner-tab selected" data-dono-tab="geral" role="tab" aria-selected="true">Contas gerais</button>
+          <button type="button" class="owner-tab" data-dono-tab="bruno" role="tab" aria-selected="false">Bruno</button>
+          <button type="button" class="owner-tab" data-dono-tab="poliane" role="tab" aria-selected="false">Poliane</button>
+        </div>
+
         <div class="toolbar">
           <span class="count" id="bill-count"></span>
           <div class="toolbar-actions">
@@ -978,6 +1010,7 @@
           <button type="button" class="sug-chip" data-sug="Salário R$ 5.000,00 dia 5">Salário R$ 5.000 dia 5</button>
           <button type="button" class="sug-chip" data-sug="TV R$ 2.400,00 em 12x dia 15">TV R$ 2.400 em 12x</button>
           <button type="button" class="sug-chip" data-sug="Internet R$ 99,90 dia 20 fixa">Internet R$ 99,90 dia 20 fixa</button>
+          <button type="button" class="sug-chip" data-sug="Internet da Poliane R$ 99,00 dia 20 fixa">Internet da Poliane R$ 99 dia 20</button>
         </div>
         <form class="assistant-form" id="assistant-form">
           <input id="assistant-input" type="text" placeholder="Ex.: Internet R$ 99,90 dia 20 fixa" autocomplete="off" aria-label="Seu pedido para o assistente" />
@@ -1170,6 +1203,7 @@
       var senhaHashSalva = null;     // hash vindo de meta/painel (null = ainda não criada)
       var modoSenha = "enter";       // "enter" | "create"
       var editandoId = null;
+      var filtroDono = "geral";      // aba ativa: "geral" | "bruno" | "poliane"
 
       /* ================= password ================= */
       function hashSimples(str) {
@@ -1367,6 +1401,12 @@
         });
       }
 
+      /* ================= dono (geral / bruno / poliane) ================= */
+      var DONO_LABEL = { geral: "Geral", bruno: "Bruno", poliane: "Poliane" };
+      function donoDe(c) {
+        return c && (c.dono === "bruno" || c.dono === "poliane") ? c.dono : "geral";
+      }
+
       /* ================= occurrences & render ================= */
       function ocorrenciasDoMes(mes) {
         var lista = [];
@@ -1412,6 +1452,8 @@
         var c = oc.conta;
         var chips = "";
         if (oc.parcela) chips += '<span class="chip chip-parcela">Parcela ' + oc.parcela + "/" + Number(c.parcelasTotal) + "</span>";
+        var donoItem = donoDe(c);
+        if (donoItem !== "geral") chips += '<span class="chip chip-dono">' + DONO_LABEL[donoItem] + "</span>";
         if (oc.receita) {
           chips += oc.pago
             ? '<span class="chip chip-receita">Recebida</span>'
@@ -1447,7 +1489,9 @@
       function render() {
         $("month-title").textContent = rotuloMes(mesVisivel);
         $("btn-today").classList.toggle("show", mesVisivel !== mesAtualStr());
-        var lista = ocorrenciasDoMes(mesVisivel);
+        var lista = ocorrenciasDoMes(mesVisivel).filter(function (oc) {
+          return donoDe(oc.conta) === filtroDono;
+        });
         var receitas = [], despesas = [];
         lista.forEach(function (oc) { (oc.receita ? receitas : despesas).push(oc); });
         var totRec = 0, recebido = 0, recCount = 0;
@@ -1489,6 +1533,17 @@
         if (receitas.length) contagem.push(receitas.length === 1 ? "1 receita" : receitas.length + " receitas");
         $("bill-count").textContent = contagem.join(" • ");
         $("empty-state").hidden = lista.length !== 0;
+        if (lista.length === 0) {
+          var vazioTitulo = $("empty-state").querySelector("h2");
+          var vazioTexto = $("empty-state").querySelector("p");
+          if (filtroDono === "geral") {
+            vazioTitulo.textContent = "Nenhuma conta nem receita neste mês";
+            vazioTexto.textContent = "Adicione uma conta a pagar ou uma receita para acompanhar o mês.";
+          } else {
+            vazioTitulo.textContent = "Nada de " + DONO_LABEL[filtroDono] + " neste mês";
+            vazioTexto.textContent = "Nenhuma conta nem receita de " + DONO_LABEL[filtroDono] + " neste mês. Use os botões acima para adicionar.";
+          }
+        }
         $("receitas-wrap").hidden = receitas.length === 0;
         $("contas-wrap").hidden = despesas.length === 0;
         $("receita-list").innerHTML = receitas.map(itemHtml).join("");
@@ -1637,6 +1692,19 @@
       $("btn-next").addEventListener("click", function () { mesVisivel = somarMeses(mesVisivel, 1); render(); });
       $("btn-today").addEventListener("click", function () { mesVisivel = mesAtualStr(); render(); });
 
+      /* ================= filtro por dono (abas) ================= */
+      Array.prototype.forEach.call(document.querySelectorAll("[data-dono-tab]"), function (tab) {
+        tab.addEventListener("click", function () {
+          filtroDono = tab.getAttribute("data-dono-tab");
+          Array.prototype.forEach.call(document.querySelectorAll("[data-dono-tab]"), function (t) {
+            var ativo = t === tab;
+            t.classList.toggle("selected", ativo);
+            t.setAttribute("aria-selected", ativo ? "true" : "false");
+          });
+          render();
+        });
+      });
+
       /* ================= list actions ================= */
       function tratarCliqueLista(ev) {
         var btn = ev.target.closest("button[data-act]");
@@ -1694,6 +1762,7 @@
       function abrirFormConta(conta, naturezaNova) {
         editandoId = conta ? conta.id : null;
         var natureza = conta ? (conta.natureza === "receita" ? "receita" : "despesa") : (naturezaNova === "receita" ? "receita" : "despesa");
+        var donoForm = conta ? donoDe(conta) : filtroDono;
         var tipo = conta ? conta.tipo : "fixa";
         var mesForm = conta && conta.tipo === "unica" ? conta.mes : mesVisivel;
         var mesInicio = conta && conta.tipo === "parcelada" ? conta.mesInicio : mesVisivel;
@@ -1707,6 +1776,12 @@
           + '<div class="tipo-group cols-2" role="radiogroup" aria-label="Despesa ou receita">'
           + '<label><input type="radio" name="f-natureza" value="despesa"' + (natureza === "despesa" ? " checked" : "") + " />Despesa</label>"
           + '<label><input type="radio" name="f-natureza" value="receita"' + (natureza === "receita" ? " checked" : "") + " />Receita</label>"
+          + "</div>"
+          + '<span class="dono-label">Pertence a</span>'
+          + '<div class="tipo-group" role="radiogroup" aria-label="Pertence a">'
+          + '<label><input type="radio" name="f-dono" value="geral"' + (donoForm === "geral" ? " checked" : "") + " />Geral</label>"
+          + '<label><input type="radio" name="f-dono" value="bruno"' + (donoForm === "bruno" ? " checked" : "") + " />Bruno</label>"
+          + '<label><input type="radio" name="f-dono" value="poliane"' + (donoForm === "poliane" ? " checked" : "") + " />Poliane</label>"
           + "</div>"
           + '<div class="field"><label for="f-nome" id="lbl-nome">' + (natureza === "receita" ? "Nome da receita" : "Nome da conta") + "</label>"
           + '<input id="f-nome" type="text" required value="' + (conta ? esc(conta.nome) : "") + '" placeholder="' + (natureza === "receita" ? "Ex.: Salário, Freelance, Venda…" : "Ex.: Aluguel, Internet, Cartão…") + '" /></div>'
@@ -1784,6 +1859,7 @@
         var dia = parseInt($("f-dia").value, 10);
         var tipo = document.querySelector('input[name="f-tipo"]:checked').value;
         var natureza = document.querySelector('input[name="f-natureza"]:checked').value;
+        var dono = document.querySelector('input[name="f-dono"]:checked').value;
         var ehRec = natureza === "receita";
         var substantivo = ehRec ? "receita" : "conta";
         if (!nome) return falhar("Dê um nome à " + substantivo + ".");
@@ -1795,6 +1871,7 @@
           dia: dia,
           tipo: tipo,
           natureza: natureza,
+          dono: dono,
           categoria: $("f-categoria").value.trim(),
           observacoes: $("f-obs").value.trim(),
           atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
@@ -2356,9 +2433,14 @@
           if (d >= 1 && d <= 31) dia = d;
         }
 
+        var dono = "geral";
+        if (/\bpoliane\b/.test(t)) dono = "poliane";
+        else if (/\bbruno\b/.test(t)) dono = "bruno";
+
         var resto = t;
         if (mDia) resto = resto.replace(mDia[0], " ");
         if (mParc) resto = resto.replace(mParc[0], " ");
+        resto = resto.replace(/\b(poliane|bruno)\b/g, " ");
 
         var valorTxt = null;
         var mRs = resto.match(/r\$\s*(\d[\d.,]*)/);
@@ -2402,6 +2484,7 @@
           dia: dia,
           tipo: tipo,
           natureza: natureza,
+          dono: dono,
           parcelasTotal: parcelas,
           categoria: categoriaSugerida(nome.toLowerCase(), natureza)
         };
@@ -2421,6 +2504,7 @@
           + "<li><strong>" + esc(p.nome) + "</strong> — " + fmtBRL.format(p.valor) + "</li>"
           + "<li>" + (ehRec ? "Recebe" : "Vence") + " dia " + p.dia + "</li>"
           + "<li>" + esc(rotuloTipoAssistente(p)) + "</li>"
+          + "<li>Pertence a: " + esc(DONO_LABEL[p.dono] || "Geral") + "</li>"
           + "<li>Categoria: " + esc(p.categoria) + "</li>"
           + "</ul>"
           + '<div class="pending-actions">'
@@ -2450,6 +2534,7 @@
             dia: p.dia,
             tipo: p.tipo,
             natureza: p.natureza,
+            dono: p.dono,
             categoria: p.categoria,
             observacoes: "Adicionado pelo assistente Muse",
             criadoEm: firebase.firestore.FieldValue.serverTimestamp(),
@@ -2498,7 +2583,7 @@
         msgAssistente("user", texto);
         var t = texto.toLowerCase();
         if (/^(ajuda|como (uso|funciona)|o que (você|voce) (faz|sabe))/.test(t)) {
-          msgAssistente("bot", "Eu adiciono contas e receitas direto no painel. É só dizer o nome, o valor e o dia — por exemplo: “Conta de luz R$ 180 dia 10”, “Salário R$ 5.000 dia 5” ou “Geladeira R$ 3.000 em 10x dia 20”. Diga “fixa” para repetir todo mês ou “única” para só este mês. Também respondo “quanto falta pagar?” e “qual o saldo?”.");
+          msgAssistente("bot", "Eu adiciono contas e receitas direto no painel. É só dizer o nome, o valor e o dia — por exemplo: “Conta de luz R$ 180 dia 10”, “Salário R$ 5.000 dia 5” ou “Geladeira R$ 3.000 em 10x dia 20”. Diga “fixa” para repetir todo mês ou “única” para só este mês. Para dizer de quem é a conta, fale o nome: “Internet da Poliane R$ 99 dia 20” ou “Cartão do Bruno R$ 300 dia 5” — sem nome, ela entra como conta geral. Também respondo “quanto falta pagar?” e “qual o saldo?”.");
           return;
         }
         if (responderResumoAssistente(t)) return;
