@@ -407,6 +407,7 @@
         .toolbar .count { padding: 0 2px; }
         .toolbar-actions { margin-left: 0; width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .toolbar-actions .btn { width: 100%; min-height: 52px; padding: 12px 10px; font-size: 15px; border-radius: 13px; }
+        .toolbar-actions #btn-export { grid-column: 1 / -1; }
       }
       @media (max-width: 360px) {
         .toolbar-actions { gap: 8px; }
@@ -414,7 +415,9 @@
         .toolbar-actions .btn svg { width: 16px; height: 16px; }
       }
       @media (min-width: 641px) {
-        .toolbar-actions .btn { min-width: 158px; }
+        .toolbar-actions { flex-wrap: wrap; justify-content: flex-end; }
+        .toolbar-actions .btn { min-width: 148px; }
+        .toolbar-actions #btn-export { order: -1; }
       }
       /* botões do estado vazio: lado a lado e responsivos */
       .empty .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 420px; margin-left: auto; margin-right: auto; }
@@ -825,6 +828,10 @@
             <button class="btn btn-primary" id="btn-new" type="button">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
               Nova conta
+            </button>
+            <button class="btn btn-ghost" id="btn-export" type="button" aria-label="Exportar relatório do mês em CSV">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+              Exportar relatório
             </button>
           </div>
         </div>
@@ -1690,6 +1697,78 @@
             .catch(function (e) { toast("Erro ao apagar: " + e.message); });
         });
       }
+
+      /* ================= exportar relatório (CSV) ================= */
+      function csvCampo(v) {
+        var s = String(v == null ? "" : v);
+        if (/[";\n\r]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+        return s;
+      }
+      function csvLinha(campos) { return campos.map(csvCampo).join(";"); }
+      function valorCsv(v) {
+        var n = Number(v) || 0;
+        return n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+      function exportarRelatorio() {
+        var mes = mesVisivel;
+        var lista = ocorrenciasDoMes(mes).slice();
+        lista.sort(function (a, b) {
+          if (a.dia !== b.dia) return a.dia - b.dia;
+          if (a.receita !== b.receita) return a.receita ? 1 : -1;
+          return String(a.conta.nome || "").localeCompare(String(b.conta.nome || ""));
+        });
+        var totRec = 0, totDesp = 0, pago = 0, recebido = 0;
+        lista.forEach(function (oc) {
+          var v = Number(oc.conta.valor) || 0;
+          if (oc.receita) { totRec += v; if (oc.pago) recebido += v; }
+          else { totDesp += v; if (oc.pago) pago += v; }
+        });
+        var saldo = totRec - totDesp;
+        var falta = totDesp - pago;
+        var rotuloTipo = { fixa: "Fixa", parcelada: "Parcelada", unica: "Única" };
+        var linhas = [];
+        linhas.push(csvLinha(["Relatório de contas do mês", rotuloMes(mes)]));
+        linhas.push(csvLinha(["Mês", mes]));
+        linhas.push("");
+        linhas.push(csvLinha(["Nome", "Tipo", "Valor (R$)", "Dia do vencimento", "Categoria", "Natureza", "Parcela", "Paga"]));
+        lista.forEach(function (oc) {
+          var c = oc.conta;
+          var parcelaTxt = "";
+          if (c.tipo === "parcelada" && oc.parcela) parcelaTxt = oc.parcela + "/" + Number(c.parcelasTotal || 0);
+          linhas.push(csvLinha([
+            c.nome || "",
+            rotuloTipo[c.tipo] || c.tipo || "",
+            valorCsv(c.valor),
+            oc.dia,
+            c.categoria || "",
+            oc.receita ? "Receita" : "Despesa",
+            parcelaTxt,
+            oc.pago ? "Sim" : "Não"
+          ]));
+        });
+        linhas.push("");
+        linhas.push(csvLinha(["Totais do mês", "Valor (R$)"]));
+        linhas.push(csvLinha(["Receitas", valorCsv(totRec)]));
+        linhas.push(csvLinha(["Despesas", valorCsv(totDesp)]));
+        linhas.push(csvLinha(["Saldo previsto", valorCsv(saldo)]));
+        linhas.push(csvLinha(["Recebido", valorCsv(recebido)]));
+        linhas.push(csvLinha(["Já pago", valorCsv(pago)]));
+        linhas.push(csvLinha(["Falta pagar", valorCsv(falta)]));
+        var csv = "\uFEFF" + linhas.join("\r\n") + "\r\n";
+        var blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "relatorio-" + mes + ".csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 600);
+        toast(lista.length === 0
+          ? "Relatório de " + rotuloMes(mes).toLowerCase() + " exportado (sem lançamentos)."
+          : "Relatório de " + rotuloMes(mes).toLowerCase() + " exportado.");
+      }
+      $("btn-export").addEventListener("click", exportarRelatorio);
 
       $("btn-new").addEventListener("click", function () { abrirFormConta(null); });
       $("btn-new-empty").addEventListener("click", function () { abrirFormConta(null); });
