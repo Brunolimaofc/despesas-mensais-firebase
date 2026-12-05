@@ -262,20 +262,60 @@
       .summary {
         background: var(--surface);
         border: 1px solid var(--line);
-        border-radius: 14px;
-        padding: 18px 20px;
+        border-radius: 16px;
         margin-bottom: 16px;
+        overflow: hidden;
+        box-shadow: 0 2px 12px rgba(13, 28, 48, 0.06);
       }
-      .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-      @media (max-width: 560px) { .summary-grid { grid-template-columns: 1fr 1fr 1fr; gap: 8px; } .stat strong { font-size: 17px; } }
-      .stat { display: grid; gap: 2px; }
-      .stat-label { font-size: 12.5px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2); }
-      .stat strong { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 21px; font-weight: 600; }
+      .summary-hero {
+        padding: 18px 20px 16px;
+        background: linear-gradient(120deg, var(--brand-soft), color-mix(in srgb, var(--brand-soft) 30%, transparent) 65%, transparent);
+        border-bottom: 1px solid var(--line);
+      }
+      .summary-hero .stat-label { font-size: 13px; }
+      .summary-hero .stat-label::before { display: none; }
+      #sum-saldo {
+        display: block;
+        margin-top: 4px;
+        font-family: "Sora", "Public Sans", sans-serif;
+        font-size: 34px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+      }
+      #sum-saldo.ok { color: var(--brand); }
+      #sum-saldo.neg { color: var(--danger); }
+      .summary-body { padding: 16px 20px 18px; }
+      .summary-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px 12px; }
+      .stat { display: grid; gap: 3px; align-content: start; min-width: 0; }
+      .stat.span-3 { grid-column: span 3; }
+      .stat.span-2 { grid-column: span 2; }
+      .stat-label { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-2); }
+      .stat-label::before { content: ""; width: 7px; height: 7px; flex: none; border-radius: 999px; background: var(--ink-2); }
+      .stat-label.dot-in::before { background: var(--brand); }
+      .stat-label.dot-out::before { background: var(--danger); }
+      .stat-label.dot-warn::before { background: var(--warn); }
+      .stat strong { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 19px; font-weight: 600; white-space: nowrap; }
       .stat strong.ok { color: var(--brand); }
       .stat strong.neg { color: var(--danger); }
-      .progress { height: 8px; border-radius: 999px; background: var(--surface-2); margin-top: 16px; overflow: hidden; }
+      .stat-falta { background: var(--surface-2); border-radius: 10px; padding: 8px 10px; }
+      .stat-falta.has-falta { background: var(--warn-soft); }
+      .stat-falta.has-falta strong { color: var(--warn); }
+      .progress-row { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
+      .progress { flex: 1; height: 9px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
       #progress-bar { height: 100%; width: 0%; background: var(--brand); border-radius: 999px; transition: width 0.35s ease; }
-      #progress-text { margin: 8px 0 0; font-size: 13.5px; color: var(--ink-2); }
+      #progress-pct { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 13px; font-weight: 600; color: var(--brand); white-space: nowrap; }
+      #progress-text { margin: 9px 0 0; font-size: 13.5px; color: var(--ink-2); }
+      @media (max-width: 560px) {
+        .summary-hero { padding: 16px 16px 14px; }
+        #sum-saldo { font-size: 28px; }
+        .summary-body { padding: 14px 16px 16px; }
+        .summary-grid { gap: 12px 8px; }
+        .summary-grid .stat:nth-child(3), .summary-grid .stat:nth-child(4) { grid-column: span 3; }
+        .summary-grid .stat-falta { grid-column: span 6; }
+        .stat strong { font-size: 15.5px; }
+        .stat-label { font-size: 11px; letter-spacing: 0.03em; }
+      }
 
       .overdue-banner {
         display: none;
@@ -721,34 +761,39 @@
         </div>
 
         <div class="summary">
-          <div class="summary-grid">
-            <div class="stat">
-              <span class="stat-label">Receitas do mês</span>
-              <strong id="sum-receitas" class="ok">R$ 0,00</strong>
-            </div>
-            <div class="stat">
-              <span class="stat-label">Despesas do mês</span>
-              <strong id="sum-despesas">R$ 0,00</strong>
-            </div>
-            <div class="stat">
-              <span class="stat-label">Saldo previsto</span>
-              <strong id="sum-saldo">R$ 0,00</strong>
-            </div>
-            <div class="stat">
-              <span class="stat-label">Recebido</span>
-              <strong id="sum-recebido" class="ok">R$ 0,00</strong>
-            </div>
-            <div class="stat">
-              <span class="stat-label">Já pago</span>
-              <strong id="sum-pago" class="ok">R$ 0,00</strong>
-            </div>
-            <div class="stat">
-              <span class="stat-label">Falta pagar</span>
-              <strong id="sum-falta">R$ 0,00</strong>
-            </div>
+          <div class="summary-hero">
+            <span class="stat-label">Saldo previsto</span>
+            <strong id="sum-saldo">R$ 0,00</strong>
           </div>
-          <div class="progress"><div id="progress-bar"></div></div>
-          <p id="progress-text">Nenhuma conta neste mês.</p>
+          <div class="summary-body">
+            <div class="summary-grid">
+              <div class="stat span-3">
+                <span class="stat-label dot-in">Receitas do mês</span>
+                <strong id="sum-receitas" class="ok">R$ 0,00</strong>
+              </div>
+              <div class="stat span-3">
+                <span class="stat-label dot-out">Despesas do mês</span>
+                <strong id="sum-despesas">R$ 0,00</strong>
+              </div>
+              <div class="stat span-2">
+                <span class="stat-label dot-in">Recebido</span>
+                <strong id="sum-recebido" class="ok">R$ 0,00</strong>
+              </div>
+              <div class="stat span-2">
+                <span class="stat-label">Já pago</span>
+                <strong id="sum-pago" class="ok">R$ 0,00</strong>
+              </div>
+              <div class="stat span-2 stat-falta" id="stat-falta">
+                <span class="stat-label dot-warn">Falta pagar</span>
+                <strong id="sum-falta">R$ 0,00</strong>
+              </div>
+            </div>
+            <div class="progress-row">
+              <div class="progress"><div id="progress-bar"></div></div>
+              <span id="progress-pct"></span>
+            </div>
+            <p id="progress-text">Nenhuma conta neste mês.</p>
+          </div>
         </div>
 
         <div class="alerts-panel" id="alerts-panel" hidden>
@@ -1261,8 +1306,12 @@
         saldoEl.className = saldo < 0 ? "neg" : "ok";
         $("sum-recebido").textContent = fmtBRL.format(recebido);
         $("sum-pago").textContent = fmtBRL.format(pago);
-        $("sum-falta").textContent = fmtBRL.format(totDesp - pago);
-        $("progress-bar").style.width = totDesp > 0 ? Math.round((pago / totDesp) * 100) + "%" : "0%";
+        var falta = totDesp - pago;
+        $("sum-falta").textContent = fmtBRL.format(falta);
+        $("stat-falta").classList.toggle("has-falta", falta > 0);
+        var pctPago = totDesp > 0 ? Math.round((pago / totDesp) * 100) : 0;
+        $("progress-bar").style.width = pctPago + "%";
+        $("progress-pct").textContent = totDesp > 0 ? pctPago + "% pago" : "";
         var partes = [];
         if (despesas.length) partes.push(pagasCount + " de " + despesas.length + (despesas.length === 1 ? " conta paga" : " contas pagas"));
         if (receitas.length) partes.push(recCount + " de " + receitas.length + (receitas.length === 1 ? " receita recebida" : " receitas recebidas"));
