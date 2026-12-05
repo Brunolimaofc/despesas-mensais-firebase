@@ -1084,21 +1084,20 @@
 
       /* ---------- telas grandes (computador): painel largo ----------
          No celular o .dash é um bloco comum e tudo continua em uma coluna só.
-         A partir de 1024px o conteúdo alarga: avisos no topo, resumo e
-         ações em seguida e resumo do ano ocupando a largura toda. */
+         A partir de 1024px o conteúdo alarga em uma coluna única: avisos no
+         topo, resumo mensal e ações ocupando a largura toda do conteúdo. */
       @media (min-width: 1024px) {
         .app-wrap { max-width: 1200px; }
         .dash {
           display: grid;
-          grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-          column-gap: 20px;
+          grid-template-columns: minmax(0, 1fr);
           align-items: start;
         }
-        .dash .alerts-panel { grid-column: 1 / -1; grid-row: 1; }
+        .dash .alerts-panel { grid-column: 1; grid-row: 1; }
         .dash .summary { grid-column: 1; grid-row: 2; }
         .dash .actions-row { grid-column: 1; grid-row: 3; }
-        .dash .year-summary { grid-column: 1 / -1; grid-row: 4; }
-        .dash .summary .stat strong { font-size: 17px; }
+        .dash .summary-grid { column-gap: 28px; }
+        .dash .summary .stat strong { font-size: 19px; }
       }
       @media (prefers-reduced-motion: reduce) {
         #progress-bar, #toast, .btn { transition: none; }
