@@ -646,40 +646,15 @@
         white-space: nowrap;
       }
 
-      /* ---------- comparação entre meses ---------- */
-      .compare { margin-bottom: 16px; }
-      .compare > h2 { font-size: 17px; font-weight: 700; margin: 2px 2px 12px; }
-      .compare-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-      @media (max-width: 560px) { .compare-grid { grid-template-columns: 1fr; } }
-      .cmp-item {
-        border: 1px solid var(--line);
-        border-radius: 12px;
-        padding: 12px 14px;
-        background: var(--surface);
-      }
-      .cmp-main { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 5px; }
-      .cmp-val { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 20px; font-weight: 600; white-space: nowrap; }
-      .cmp-val.ok { color: var(--brand); }
-      .cmp-val.neg { color: var(--danger); }
-      .cmp-var {
-        font-size: 12.5px; font-weight: 700;
-        border-radius: 999px; padding: 3px 9px;
-        white-space: nowrap;
-      }
-      .cmp-var.good { background: var(--brand-soft); color: var(--brand); }
-      .cmp-var.bad { background: var(--danger-soft); color: var(--danger); }
-      .cmp-var.neutral { background: var(--chip); color: var(--ink-2); }
-      .cmp-prev { font-size: 13px; color: var(--ink-2); margin-top: 5px; }
-      .cmp-prev strong { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 600; color: var(--ink); }
-      .compare-hint { color: var(--ink-2); font-size: 13px; margin: 12px 0 0; }
-      .compare-year { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 14px; }
-      .compare-year h3 { font-size: 15px; font-weight: 700; }
+      /* ---------- resumo do ano ---------- */
+      .year-summary { margin-bottom: 16px; }
+      .year-summary > h2 { font-size: 17px; font-weight: 700; margin: 2px 2px 12px; }
       .cy-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 10px; }
       .cy-item { display: grid; gap: 3px; align-content: start; min-width: 0; }
       .cy-val { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 18px; font-weight: 600; }
       .cy-val.ok { color: var(--brand); }
       .cy-val.neg { color: var(--danger); }
-      @media (max-width: 560px) { .cy-val { font-size: 14.5px; } .cmp-val { font-size: 18px; } }
+      @media (max-width: 560px) { .cy-val { font-size: 14.5px; } }
 
       /* ---------- filtro por dono ---------- */
       .owner-tabs {
@@ -1071,7 +1046,7 @@
          No celular o .dash é um bloco comum e tudo continua em uma coluna só.
          A partir de 1024px o conteúdo alarga e as seções do topo se organizam:
          resumo + ações + orçamento na coluna esquerda, gráficos na direita,
-         avisos e comparação ocupando a largura toda. */
+         avisos e resumo do ano ocupando a largura toda. */
       @media (min-width: 1024px) {
         .app-wrap { max-width: 1200px; }
         .dash {
@@ -1086,7 +1061,7 @@
         .dash .budgets { grid-column: 1; grid-row: 4; }
         .dash .charts { grid-column: 2; grid-row: 2 / span 3; }
         .dash .charts-grid { grid-template-columns: 1fr; }
-        .dash .compare { grid-column: 1 / -1; grid-row: 5; }
+        .dash .year-summary { grid-column: 1 / -1; grid-row: 5; }
         .dash .summary .stat strong { font-size: 17px; }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -1325,28 +1300,22 @@
           </div>
         </div>
 
-        <div class="compare" id="compare-section">
-          <h2>Comparação entre meses</h2>
+        <div class="year-summary" id="year-section">
+          <h2 id="compare-year-title">Resumo do ano</h2>
           <div class="chart-card">
-            <p class="chart-sub" id="compare-sub" style="margin-top:0">Mês visível comparado ao mês anterior</p>
-            <div class="compare-grid" id="compare-grid"></div>
-            <p class="compare-hint">“Quanto sobrou” é o que já foi recebido menos o que já foi pago no mês.</p>
-            <div class="compare-year">
-              <h3 id="compare-year-title">Resumo do ano</h3>
-              <p class="chart-sub" id="compare-year-sub">Totais de janeiro até o mês visível</p>
-              <div class="cy-grid">
-                <div class="cy-item">
-                  <span class="stat-label dot-in">Receitas do ano</span>
-                  <span class="cy-val ok" id="cy-receitas">R$ 0,00</span>
-                </div>
-                <div class="cy-item">
-                  <span class="stat-label dot-out">Despesas do ano</span>
-                  <span class="cy-val" id="cy-despesas">R$ 0,00</span>
-                </div>
-                <div class="cy-item">
-                  <span class="stat-label">Saldo do ano</span>
-                  <span class="cy-val ok" id="cy-saldo">R$ 0,00</span>
-                </div>
+            <p class="chart-sub" id="compare-year-sub" style="margin-top:0">Totais de janeiro até o mês visível</p>
+            <div class="cy-grid">
+              <div class="cy-item">
+                <span class="stat-label dot-in">Receitas do ano</span>
+                <span class="cy-val ok" id="cy-receitas">R$ 0,00</span>
+              </div>
+              <div class="cy-item">
+                <span class="stat-label dot-out">Despesas do ano</span>
+                <span class="cy-val" id="cy-despesas">R$ 0,00</span>
+              </div>
+              <div class="cy-item">
+                <span class="stat-label">Saldo do ano</span>
+                <span class="cy-val ok" id="cy-saldo">R$ 0,00</span>
               </div>
             </div>
           </div>
@@ -2365,7 +2334,7 @@
         atualizarBarraSelecao();
         renderGraficos();
         renderOrcamentos();
-        renderComparacao();
+        renderResumoAno();
       }
 
       /* ================= gráficos =================
@@ -2549,13 +2518,11 @@
           .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-accent"] });
       }
 
-      /* ================= comparação entre meses =================
-         Compara o mês visível com o mês anterior — receitas, despesas,
-         saldo (receitas − despesas) e quanto sobrou (recebido − já pago)
-         — mostrando a variação de cada um em valor e percentual, e um
-         resumo do ano com os totais de janeiro até o mês visível. Usa as
-         mesmas ocorrências do painel (ocorrenciasDoMes) e respeita a aba
-         de dono ativa, igual aos gráficos e ao orçamento. */
+      /* ================= resumo do ano =================
+         Totais de janeiro até o mês visível — receitas, despesas e
+         saldo do ano. Usa as mesmas ocorrências do painel
+         (ocorrenciasDoMes) e respeita a aba de dono ativa, igual aos
+         gráficos e ao orçamento. */
       function totaisDoMes(mes) {
         var t = { receitas: 0, despesas: 0, recebido: 0, pago: 0 };
         ocorrenciasDoMes(mes).forEach(function (oc) {
@@ -2573,49 +2540,9 @@
         t.sobrou = t.recebido - t.pago;
         return t;
       }
-      function variacaoHtml(atual, anterior, maiorMelhor) {
-        var diff = Math.round((atual - anterior) * 100) / 100;
-        if (diff === 0) return '<span class="cmp-var neutral">sem variação</span>';
-        var bom = maiorMelhor ? diff > 0 : diff < 0;
-        var seta = diff > 0 ? "▲" : "▼";
-        var pctTxt = "";
-        if (anterior !== 0) {
-          var pct = Math.abs(diff / Math.abs(anterior) * 100);
-          pctTxt = " (" + (diff > 0 ? "+" : "-") + pct.toFixed(1).replace(".", ",") + "%)";
-        }
-        return '<span class="cmp-var ' + (bom ? "good" : "bad") + '">' + seta + " " + esc(fmtBRL.format(Math.abs(diff))) + esc(pctTxt) + "</span>";
-      }
-      function renderComparacao() {
-        var grid = $("compare-grid");
-        if (!grid) return;
-        var mesAnt = somarMeses(mesVisivel, -1);
+      function renderResumoAno() {
+        if (!$("cy-receitas")) return;
         var donoTxt = filtroDono === "geral" ? "" : " · só " + DONO_LABEL[filtroDono];
-        var sub = $("compare-sub");
-        if (sub) sub.textContent = rotuloMes(mesVisivel) + " × " + rotuloMes(mesAnt).toLowerCase() + donoTxt;
-        var atual = totaisDoMes(mesVisivel);
-        var anterior = totaisDoMes(mesAnt);
-        if (atual.receitas + atual.despesas === 0 && anterior.receitas + anterior.despesas === 0) {
-          grid.innerHTML = '<p class="chart-vazio" style="grid-column:1/-1">Sem movimentação neste mês e no anterior para comparar.</p>';
-        } else {
-          var metricas = [
-            { rotulo: "Receitas", chave: "receitas", dot: "dot-in", maiorMelhor: true },
-            { rotulo: "Despesas", chave: "despesas", dot: "dot-out", maiorMelhor: false },
-            { rotulo: "Saldo", chave: "saldo", dot: "", maiorMelhor: true },
-            { rotulo: "Quanto sobrou", chave: "sobrou", dot: "dot-warn", maiorMelhor: true }
-          ];
-          grid.innerHTML = metricas.map(function (mt) {
-            var va = atual[mt.chave], vp = anterior[mt.chave];
-            var classe = mt.chave === "receitas" || mt.chave === "saldo" || mt.chave === "sobrou"
-              ? (va < 0 ? " neg" : " ok") : "";
-            return '<div class="cmp-item">'
-              + '<span class="stat-label' + (mt.dot ? " " + mt.dot : "") + '">' + mt.rotulo + "</span>"
-              + '<div class="cmp-main"><span class="cmp-val' + classe + '">' + esc(fmtBRL.format(va)) + "</span>"
-              + variacaoHtml(va, vp, mt.maiorMelhor) + "</div>"
-              + '<div class="cmp-prev">Mês anterior: <strong>' + esc(fmtBRL.format(vp)) + "</strong></div>"
-              + "</div>";
-          }).join("");
-        }
-        /* resumo do ano: de janeiro até o mês visível, na aba ativa */
         var ano = mesVisivel.split("-")[0];
         var totAno = { receitas: 0, despesas: 0 };
         for (var m = ano + "-01"; diffMeses(m, mesVisivel) >= 0; m = somarMeses(m, 1)) {
