@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#0d3a75" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0a1220" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
     <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
@@ -67,24 +67,25 @@
         --shadow: 0 10px 30px rgba(13, 28, 48, 0.12);
         --focus: #0d3a75;
       }
+      /* tema escuro AMOLED: preto verdadeiro no fundo e nas superfícies */
       [data-theme="dark"] {
-        --bg: #0a1220;
-        --surface: #101c2e;
-        --surface-2: #17273d;
-        --ink: #e8eef7;
-        --ink-2: #93a7bf;
-        --line: #243650;
-        --brand: #4a90d9;
-        --brand-strong: #68a8e8;
-        --brand-soft: #122a47;
-        --on-brand: #071426;
-        --danger: #e4705f;
-        --danger-soft: #3a211c;
-        --warn: #e3b64e;
-        --warn-soft: #372d10;
-        --chip: #1a2c46;
+        --bg: #000000;
+        --surface: #000000;
+        --surface-2: #000000;
+        --ink: #eef3fa;
+        --ink-2: #a3b6cc;
+        --line: #232c3d;
+        --brand: #58a6f5;
+        --brand-strong: #7db8f7;
+        --brand-soft: #0b1e38;
+        --on-brand: #04101f;
+        --danger: #f0836f;
+        --danger-soft: #2b120d;
+        --warn: #f0c35c;
+        --warn-soft: #2b2108;
+        --chip: #000000;
         --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-        --focus: #4a90d9;
+        --focus: #58a6f5;
       }
       /* ---------- cores do painel (acento) ---------- */
       [data-accent="verde"] {
@@ -103,19 +104,19 @@
         --brand: #3d4a5c; --brand-strong: #2c3745; --brand-soft: #e2e7ee; --focus: #3d4a5c;
       }
       [data-theme="dark"][data-accent="verde"] {
-        --brand: #4cc38a; --brand-strong: #6cd3a2; --brand-soft: #0f2f22; --on-brand: #06180f; --focus: #4cc38a;
+        --brand: #4cc38a; --brand-strong: #6cd3a2; --brand-soft: #08231a; --on-brand: #04120b; --focus: #4cc38a;
       }
       [data-theme="dark"][data-accent="roxo"] {
-        --brand: #a78bfa; --brand-strong: #bda6fc; --brand-soft: #241b45; --on-brand: #140b2e; --focus: #a78bfa;
+        --brand: #a78bfa; --brand-strong: #bda6fc; --brand-soft: #150e30; --on-brand: #0d0620; --focus: #a78bfa;
       }
       [data-theme="dark"][data-accent="vinho"] {
-        --brand: #e0708a; --brand-strong: #ea8da3; --brand-soft: #3d1a24; --on-brand: #20060e; --focus: #e0708a;
+        --brand: #e0708a; --brand-strong: #ea8da3; --brand-soft: #260a12; --on-brand: #16040a; --focus: #e0708a;
       }
       [data-theme="dark"][data-accent="laranja"] {
-        --brand: #f0a05a; --brand-strong: #f5b47e; --brand-soft: #38230f; --on-brand: #1f1104; --focus: #f0a05a;
+        --brand: #f0a05a; --brand-strong: #f5b47e; --brand-soft: #241305; --on-brand: #170b02; --focus: #f0a05a;
       }
       [data-theme="dark"][data-accent="grafite"] {
-        --brand: #8fa3ba; --brand-strong: #a8bbcf; --brand-soft: #1d2735; --on-brand: #0a1018; --focus: #8fa3ba;
+        --brand: #9db2c9; --brand-strong: #b3c4d8; --brand-soft: #0d1117; --on-brand: #05080d; --focus: #9db2c9;
       }
       * { box-sizing: border-box; }
       html { -webkit-text-size-adjust: 100%; }
@@ -262,6 +263,13 @@
           radial-gradient(620px 420px at 12% 8%, color-mix(in srgb, var(--brand) 24%, transparent), transparent 62%),
           radial-gradient(720px 520px at 88% 92%, color-mix(in srgb, var(--brand) 18%, transparent), transparent 62%),
           linear-gradient(155deg, var(--brand-soft) 0%, var(--bg) 58%);
+      }
+      /* login no AMOLED: fundo preto puro, sem brilho azulado atrás do cartão */
+      [data-theme="dark"] .lock-wrap {
+        background:
+          radial-gradient(620px 420px at 12% 8%, color-mix(in srgb, var(--brand) 10%, transparent), transparent 62%),
+          radial-gradient(720px 520px at 88% 92%, color-mix(in srgb, var(--brand) 7%, transparent), transparent 62%),
+          #000000;
       }
       .lock-card { position: relative; z-index: 1; width: 100%; max-width: 380px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 30px 26px; box-shadow: var(--shadow); text-align: center; }
       /* contas flutuantes decorativas ao fundo da tela de login */
@@ -652,7 +660,7 @@
       /* ---------- modal ---------- */
       .modal-overlay {
         position: fixed; inset: 0; z-index: 80;
-        background: rgba(6, 13, 24, 0.52);
+        background: rgba(0, 0, 0, 0.62);
         display: none; align-items: flex-end; justify-content: center;
         padding: 0;
       }
