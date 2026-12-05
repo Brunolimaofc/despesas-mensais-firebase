@@ -8,6 +8,38 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 34 — 05/12/2026 — commit `3c4d05f2`
+- Solicitação: "Histórico de versões" no menu do painel
+- Item "Histórico de versões" no menu "..." abrindo este CHANGELOG no GitHub. Publicado junto com os Builds 27 a 33.
+
+## Build 33 — 05/12/2026 — commit `3c4d05f2`
+- Solicitação: marcar várias contas como pagas de uma só vez
+- Modo "Selecionar" na lista: escolhe várias contas/receitas, vê o total e confirma de uma vez. Funciona offline pela fila. Publicado junto com os Builds 27 a 32 e 34.
+
+## Build 32 — 05/12/2026 — commit `3c4d05f2`
+- Solicitação: backup dos dados
+- "Exportar backup (JSON)" e "Importar backup" no menu "...": exporta todas as contas, receitas, pagamentos e orçamentos; a importação ignora o que já existe, sem duplicar. Publicado junto com os Builds 27 a 31, 33 e 34.
+
+## Build 31 — 05/12/2026 — commit `3c4d05f2`
+- Solicitação: comparação entre meses
+- Comparação do mês visível com o anterior (receitas, despesas, saldo e quanto sobrou, com variação em R$ e %) e "Resumo do ano" com os totais de janeiro até o mês visível. Publicado junto com os Builds 27 a 30 e 32 a 34.
+
+## Build 30 — 05/12/2026 — commit `3c4d05f2`
+- Solicitação: tema automático
+- Sem tema manual salvo, o painel segue o claro/escuro do aparelho e acompanha mudanças do sistema; a escolha manual no menu continua valendo. Publicado junto com os Builds 27 a 29 e 31 a 34.
+
+## Build 29 — 05/12/2026 — commit `3c4d05f2`
+- Solicitação: orçamento por categoria
+- Seção "Orçamento por categoria": teto mensal por categoria, com gasto do mês, barra de progresso e selo "Acima do teto" quando passar. Tetos salvos no Firestore (coleção `orcamentos`) e valem em todos os aparelhos. Publicado junto com os Builds 27, 28 e 30 a 34.
+
+## Build 28 — 05/12/2026 — commit `3c4d05f2`
+- Solicitação: busca e filtro
+- Barra de busca por nome da conta (ignora maiúsculas e acentos), filtro por categoria e por situação (todas, pagas, pendentes), com "Limpar filtros". Publicado junto com os Builds 27 e 29 a 34.
+
+## Build 27 — 05/12/2026 — commit `3c4d05f2`
+- Solicitação: gráficos
+- Seção "Gráficos": evolução do saldo mês a mês (últimos 12 meses) e despesas por categoria no mês visível. Publicado junto com os Builds 28 a 34.
+
 ## Build 26 — 05/12/2026 — commit `9854e11a`
 - Solicitação: "Em um celular o menu superior sumiu"
 - Barra superior fixa no topo (não some ao rolar) e com respiro da área segura do aparelho, para não ficar escondida atrás do relógio e da ilha do celular.
@@ -114,12 +146,5 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 
 ## Em andamento (próximos Builds)
 
-- Gráficos (evolução do saldo e despesas por categoria)
-- Busca e filtro de contas
-- Orçamento por categoria
-- Tema automático (segue o celular)
-- Comparação entre meses e resumo do ano
-- Backup dos dados (exportar/importar JSON)
-- Marcar várias contas como pagas de uma só vez
 - Login com Google, perfis por pessoa e convites (Geral = minhas contas, Compartilhadas = contas compartilhadas)
 - Push automático do "Avisar" via servidor gratuito na Netlify
