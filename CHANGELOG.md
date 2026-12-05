@@ -8,6 +8,10 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 54 — 05/12/2026 — painel zerado: zero contas e zero receitas — (sem commit no repo: exclusão feita direto no console)
+- Solicitações: "Quando terminar, zere o aplicativo, zero contas, apagar, zero contas a receber. Deixe ele completamente limpo para que eu insira conforme precisar." e "Removi todas as contas. De todos os usuários. Independente se é local ou compartilhada." e "Independente se está pago e a pagar"
+- O Bruno apagou as contas no painel, mas as exclusões ficaram presas na fila do aplicativo instalado e não chegaram ao banco (só a conta compartilhada da Polianne saiu de verdade). Conferido no banco: ainda havia 20 contas. O zeramento foi feito direto no console: coleções `contas` e `pagamentos` excluídas inteiras (0 documentos restantes, verificado). Acessos intactos (dono Bruno, membros Anne e Polianne) e `meta/painel` intacto. Backup pré-limpeza guardado em ~/workspace/goals/financeiro/hidden_files/backup-antes-da-limpeza-2026-12-05.json (21 contas e 52 pagamentos); os Pix importados não voltam sozinhos (só do backup, se o Bruno pedir). Atenção: se alguma conta reaparecer depois, é uma operação pendente antiga no celular de alguém sincronizando atrasada — basta apagar de novo.
+
 ## Build 53 — 05/12/2026 — removida a seção Resumo do ano — commit `6645c760`
 - Solicitação: "a sessão de resumo de dois mil e vinte e seis. Resumo do ano, remove."
 - Removida a seção "Resumo do ano" inteira do painel: o título, os valores de receitas, despesas e saldo do ano e o cartão do resumo anual não aparecem mais. Nenhuma outra seção ou comportamento foi alterado.
