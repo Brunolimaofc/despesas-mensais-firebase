@@ -491,6 +491,42 @@
       }
       .alert-pay:hover { background: var(--brand-strong); }
       .alerts-hint { font-size: 13px; color: var(--ink-2); margin: 2px 0 10px; }
+      /* ---------- push via ntfy ---------- */
+      .push-panel {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 16px 18px;
+        margin-bottom: 16px;
+      }
+      .push-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+      .push-head .push-ico {
+        width: 34px; height: 34px; flex: none;
+        border-radius: 999px;
+        background: var(--brand-soft); color: var(--brand);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .push-head .push-ico svg { width: 18px; height: 18px; }
+      .push-head h2 { font-size: 15.5px; font-weight: 700; line-height: 1.25; }
+      .push-head h2 span { display: block; font-family: "Public Sans", sans-serif; font-size: 13px; font-weight: 500; color: var(--ink-2); margin-top: 2px; line-height: 1.4; }
+      .push-steps { margin: 8px 0 12px; padding-left: 20px; color: var(--ink-2); font-size: 14px; line-height: 1.55; }
+      .push-steps li { margin: 3px 0; }
+      .push-steps a { color: var(--brand); font-weight: 700; text-decoration: none; }
+      .push-steps a:hover { text-decoration: underline; }
+      .push-steps strong { color: var(--ink); }
+      .push-topic-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+      .push-topic {
+        flex: 1; min-width: 180px;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 13.5px; font-weight: 600;
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 12px;
+        overflow-wrap: anywhere;
+        user-select: all;
+      }
+      .push-note { font-size: 12.5px; color: var(--ink-2); margin: 10px 0 0; line-height: 1.45; }
       .chip-soon { background: var(--warn-soft); color: var(--warn); }
       .bill.is-due-soon { border-color: var(--warn); }
 
@@ -976,6 +1012,29 @@
             <ul class="alert-list" id="alerts-proximas"></ul>
           </div>
           <p class="alerts-hint" id="alerts-hint" hidden></p>
+        </div>
+
+        <div class="push-panel" id="push-panel">
+          <div class="push-head">
+            <div class="push-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </div>
+            <h2>Push no celular — mesmo com o painel fechado<span>Quando alguém toca em “Avisar” numa conta, o painel também manda um push pelo ntfy. Quem estiver inscrito no tópico recebe na hora no celular.</span></h2>
+          </div>
+          <ol class="push-steps">
+            <li>Instale o app <strong>ntfy</strong> no celular: <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener noreferrer">abrir na Play Store</a>.</li>
+            <li>Abra o ntfy, toque em <strong>+</strong> (nova inscrição) e cole o tópico do painel abaixo.</li>
+            <li>Pronto — deixe a inscrição ativa. Todo “Avisar” chega como notificação, mesmo com o painel fechado.</li>
+          </ol>
+          <span class="dono-label" id="push-topic-label">Tópico do painel (toque em Copiar e cole no ntfy)</span>
+          <div class="push-topic-row">
+            <code class="push-topic" id="ntfy-topic" aria-labelledby="push-topic-label">dmf-avisos-x8k2p9q7m4</code>
+            <button class="btn btn-ghost btn-small" id="btn-copy-topic" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copiar tópico
+            </button>
+          </div>
+          <p class="push-note">Guarde esse tópico só entre vocês: qualquer pessoa inscrita nele recebe os avisos das contas.</p>
         </div>
 
         <div class="owner-tabs" role="tablist" aria-label="Filtrar contas por dono">
@@ -1890,6 +1949,56 @@
         }
       }
 
+      /* ================= push real via ntfy ================= */
+      var NTFY_TOPIC = "dmf-avisos-x8k2p9q7m4";
+      var NTFY_URL = "https://ntfy.sh/" + NTFY_TOPIC;
+      function enviarPushNtfy(conta, quem, mesRef) {
+        var mesPush = mesRef || mesVisivel;
+        var diaPush = Math.min(Number(conta.dia) || 1, diasNoMes(mesPush));
+        var quemLabel = DONO_LABEL[quem] || quem || "";
+        var vencTxt = "dia " + diaPush + " de " + rotuloMes(mesPush).toLowerCase();
+        var corpo = String(conta.nome || "Conta") + " — " + fmtBRL.format(Number(conta.valor) || 0) + " • Vence " + vencTxt + (quemLabel ? " • Avisada por " + quemLabel : "") + ".";
+        try {
+          return fetch(NTFY_URL, {
+            method: "POST",
+            body: corpo,
+            headers: {
+              "Title": "Aviso de conta - Despesas Mensais",
+              "Priority": "high",
+              "Tags": "bell,moneybag"
+            }
+          }).catch(function () { /* push é extra: se falhar, o aviso no painel continua valendo */ });
+        } catch (e) {
+          return Promise.resolve();
+        }
+      }
+      function copiarTopicoNtfy() {
+        function ok() { toast("Tópico copiado! Cole no app ntfy para se inscrever."); }
+        function manual() {
+          var ta = document.createElement("textarea");
+          ta.value = NTFY_TOPIC;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); ok(); }
+          catch (e) { toast("Copie o tópico: " + NTFY_TOPIC); }
+          document.body.removeChild(ta);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(NTFY_TOPIC).then(ok).catch(manual);
+        } else {
+          manual();
+        }
+      }
+      (function ligarBotaoCopiarTopico() {
+        var btn = document.getElementById("btn-copy-topic");
+        if (btn) btn.addEventListener("click", copiarTopicoNtfy);
+        var el = document.getElementById("ntfy-topic");
+        if (el) el.textContent = NTFY_TOPIC;
+      })();
+
       /* ================= aviso manual da conta ("Avisar") ================= */
       var ULTIMO_AVISADOR_KEY = "dmf.ultimoAvisador";
       function cancelarAviso(contaId, mes) {
@@ -1912,7 +2021,7 @@
         abrirModal(
           "<h2>Avisar sobre esta conta</h2>"
           + '<p style="margin:0 0 4px"><strong>' + esc(conta.nome) + "</strong> — " + fmtBRL.format(Number(conta.valor) || 0) + "</p>"
-          + '<p style="margin:0 0 16px;color:var(--ink-2)">Vence dia ' + dia + " de " + esc(rotuloMes(mesVisivel).toLowerCase()) + ". O aviso aparece em destaque no topo do painel para todos que o abrirem, e quem tiver as notificações do aparelho ativadas também é avisado.</p>"
+          + '<p style="margin:0 0 16px;color:var(--ink-2)">Vence dia ' + dia + " de " + esc(rotuloMes(mesVisivel).toLowerCase()) + ". O aviso aparece em destaque no painel, notifica quem estiver com o painel aberto e também envia um push pelo ntfy para quem tiver o app instalado e estiver inscrito no tópico do painel — mesmo com o painel fechado.</p>"
           + '<span class="dono-label">Quem está avisando?</span>'
           + '<div class="tipo-group cols-2" role="radiogroup" aria-label="Quem está avisando">'
           + '<label><input type="radio" name="f-quem-avisa" value="bruno"' + (quemPadrao === "bruno" ? " checked" : "") + " />Bruno</label>"
@@ -1934,8 +2043,9 @@
             avisadoEm: firebase.firestore.FieldValue.serverTimestamp()
           }).then(function () {
             registrarAvisoCriado(conta.id, mesVisivel);
+            enviarPushNtfy(conta, quem, mesVisivel);
             fecharModal();
-            toast("Aviso enviado! Quem estiver com o painel aberto é notificado na hora.");
+            toast("Aviso enviado! Push pelo ntfy disparado para quem assina o tópico.");
           }).catch(function (e) {
             toast("Erro ao enviar o aviso: " + e.message);
           });
