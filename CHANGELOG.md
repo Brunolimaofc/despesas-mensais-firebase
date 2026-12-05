@@ -8,6 +8,10 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 42 — 05/12/2026 — regras publicadas no console 15:32 (sem commit no repo)
+- Solicitação: "Sim, trava o banco agora"
+- Regras do Firestore travadas (publicadas no console 05/12/2026 15:32): sem login, nada é lido nem escrito; com login, só dono e membros aprovados escrevem (contas próprias ou compartilhadas, sem trocar o dono); o token anônimo só lê e só cria contas Pix e seus pagamentos (para a importação automática continuar funcionando). Os dois trabalhos automáticos foram adaptados para entrar com token anônimo (importação do Pix 20h e aviso das 8h). Testado após a trava: leitura sem login negada, alteração e exclusão anônimas negadas, criação de conta Pix e pagamento pelo token anônimo funcionando.
+
 ## Build 41 — 05/12/2026 — commit `45b66f4b`
 - Solicitação: "se alguém entrar, eu na minha conta libero acesso"
 - Acesso por aprovação do dono: sem convite prévio e sem liberação automática. A primeira conta que entra vira a dona; qualquer outra conta cai na tela "Aguardando liberação" e o pedido (nome e e-mail) fica registrado. No menu "..." da conta do dono aparece "Pedidos de acesso", com Liberar e Negar; quem é liberado entra como membro e, se estiver esperando, a tela entra sozinha.
@@ -174,5 +178,4 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 
 ## Em andamento (próximos Builds)
 
-- Login com Google, perfis por pessoa e convites (Geral = minhas contas, Compartilhadas = contas compartilhadas)
 - Push automático do "Avisar" via servidor gratuito na Netlify
