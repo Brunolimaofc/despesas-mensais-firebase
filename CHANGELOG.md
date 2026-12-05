@@ -8,6 +8,11 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 52 — 05/12/2026 — notificações presas no ponto de conexão — commit `796cdb59`
+- Solicitações: "Ficou preso cinco notificações, ajuste." e "se não tiver nada pra enviar, você remove a notificação e só as novas que fica lá. Se não for enviadas."
+- O ponto de conexão ficou mostrando 5 notificações presas. Regra aplicada: o selo só mostra o que ainda não foi enviado — se não há nada para enviar, ele some.
+- Corrigido: quando uma operação da fila falha com um erro que nunca se resolve tentando de novo (permissão negada, dados inválidos e códigos equivalentes), ela é removida da fila, a pessoa recebe um aviso dizendo que aquela alteração não pôde ser enviada e foi descartada (com o nome da conta/receita quando houver), e a fila continua com a próxima operação — uma alteração impossível não trava mais as outras. Erros de rede e de tempo limite continuam como antes: a operação fica na fila e tenta de novo sozinha. Depois de qualquer mudança na fila (envio, descarte, erro ou tempo limite), o ponto de conexão e o contador são atualizados na hora, então o selo some assim que não houver mais nada pendente.
+
 ## Build 51 — 05/12/2026 — sincronização funciona no aplicativo instalado — commit `fb7138d4`
 - Solicitação: "a sincronia não acontece quando o aplicativo é instalado no dispositivo, se ele ficar direto no navegador ele funciona normalmente, ajuste isso para que se estiver instalado ou não ele consiga fazer a sincronização"
 - Causa encontrada: toda a sincronização dependia de navigator.onLine — no aplicativo instalado esse sinal pode dizer que está offline mesmo com internet — e aí nenhuma escrita era tentada e a fila pendente nunca esvaziava. A conta nova do Bruno, criada no aplicativo instalado e marcada como compartilhada, ficou presa na fila (ponto âmbar) e nunca chegou ao banco, enquanto a conta da Polianne, criada no navegador, chegou na hora.
