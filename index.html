@@ -1746,189 +1746,355 @@
         var textoProgresso = lista.length === 0
           ? "Nenhuma conta nem receita neste mês."
           : partes.join(" • ") + " neste mês.";
-        var geradoEm = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long", year: "numeric" }).format(new Date());
+        var agora = new Date();
+        var dataEmissao = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long", year: "numeric" }).format(agora);
+        var horaEmissao = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" }).format(agora);
 
-        /* cores atuais do painel (tema claro/escuro + cor escolhida no menu) */
+        /* paleta do PDF: tons claros derivados da cor atual do painel,
+           para ler bem no celular e no papel, com contraste forte */
         var cs = getComputedStyle(document.documentElement);
         function cor(nome, padrao) {
           var v = cs.getPropertyValue(nome);
           v = v ? v.trim() : "";
           return hexParaRgb(v || padrao, hexParaRgb(padrao, [13, 58, 117]));
         }
+        function mix(a, b, t) {
+          return [
+            Math.round(a[0] + (b[0] - a[0]) * t),
+            Math.round(a[1] + (b[1] - a[1]) * t),
+            Math.round(a[2] + (b[2] - a[2]) * t)
+          ];
+        }
+        var BRANCO = [255, 255, 255], PRETO = [0, 0, 0];
+        var brandBase = cor("--brand", "#0d3a75");
+        var lum = (0.299 * brandBase[0] + 0.587 * brandBase[1] + 0.114 * brandBase[2]) / 255;
         var C = {
-          surface: cor("--surface", "#ffffff"),
-          surface2: cor("--surface-2", "#e2eaf3"),
-          ink: cor("--ink", "#101c2b"),
-          ink2: cor("--ink-2", "#52667c"),
-          line: cor("--line", "#d2dde9"),
-          brand: cor("--brand", "#0d3a75"),
-          brandSoft: cor("--brand-soft", "#d9e6f5"),
-          onBrand: cor("--on-brand", "#ffffff"),
-          danger: cor("--danger", "#b3372a"),
-          warn: cor("--warn", "#8a5f0d"),
-          warnSoft: cor("--warn-soft", "#f8eed3")
+          ink: [19, 32, 46],
+          ink2: [84, 102, 122],
+          brand: brandBase,
+          brandDeep: mix(brandBase, PRETO, lum > 0.55 ? 0.38 : 0.08),
+          brandText: mix(brandBase, PRETO, lum > 0.55 ? 0.32 : 0.12),
+          brandSoft: mix(brandBase, BRANCO, 0.86),
+          altRow: mix(brandBase, BRANCO, 0.95),
+          barTrack: mix(brandBase, BRANCO, 0.82),
+          line: mix(brandBase, BRANCO, 0.7),
+          danger: [179, 55, 42],
+          warn: [138, 95, 13],
+          warnSoft: [248, 238, 211]
         };
 
         var doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4" });
-        var M = 14, W = 210 - M * 2;
+        var M = 14, W = 210 - M * 2, LIMITE = 276;
         function fill(c) { doc.setFillColor(c[0], c[1], c[2]); }
         function tcol(c) { doc.setTextColor(c[0], c[1], c[2]); }
-        function rotuloTxt(txt, x, y) {
+        function draw(c) { doc.setDrawColor(c[0], c[1], c[2]); }
+        function rotuloCard(txt, x, y, c) {
           doc.setFont("helvetica", "bold");
-          doc.setFontSize(7.5);
-          tcol(C.ink2);
+          doc.setFontSize(8.2);
+          tcol(c || C.ink2);
           doc.text(txt.toUpperCase(), x, y);
         }
-        function valorTxt(v, x, y, c) {
-          doc.setFont("helvetica", "bold");
-          doc.setFontSize(12.5);
-          tcol(c);
-          doc.text(textoPdf(fmtBRL.format(v)), x, y);
-        }
 
-        /* faixa superior na cor do painel */
-        fill(C.brand);
-        doc.rect(0, 0, 210, 30, "F");
+        /* ---------- cabeçalho arredondado ---------- */
+        var y = 12;
+        fill(C.brandDeep);
+        doc.roundedRect(M, y, W, 31, 6, 6, "F");
         doc.setFont("helvetica", "bold");
-        doc.setFontSize(17);
-        tcol(C.onBrand);
-        doc.text(textoPdf("Relatório de " + rotulo), M, 13.5);
+        doc.setFontSize(8.5);
+        tcol(mix(C.brandDeep, BRANCO, 0.55));
+        doc.text("DESPESAS MENSAIS • RELATÓRIO DO MÊS", M + 7, y + 9);
+        doc.setFontSize(20);
+        tcol(BRANCO);
+        doc.text(textoPdf(rotulo), M + 7, y + 19.5);
         doc.setFont("helvetica", "normal");
         doc.setFontSize(10);
-        doc.text(textoPdf("Contas e receitas do mês • Gerado em " + geradoEm), M, 21.5);
-
-        /* saldo previsto em destaque */
-        var y = 38;
-        fill(C.brandSoft);
-        doc.roundedRect(M, y, W, 24, 2.5, 2.5, "F");
-        rotuloTxt("Saldo previsto", M + 5, y + 8.5);
+        tcol(mix(C.brandDeep, BRANCO, 0.78));
+        doc.text("Contas e receitas do mês, com a situação de cada lançamento.", M + 7, y + 26);
         doc.setFont("helvetica", "bold");
-        doc.setFontSize(19);
-        tcol(saldo < 0 ? C.danger : C.brand);
-        doc.text(textoPdf(fmtBRL.format(saldo)), M + 5, y + 18.5);
-        y += 28;
+        doc.setFontSize(8.5);
+        tcol(mix(C.brandDeep, BRANCO, 0.55));
+        doc.text("EMITIDO EM", 210 - M - 7, y + 9, { align: "right" });
+        doc.setFontSize(10.5);
+        tcol(BRANCO);
+        doc.text(textoPdf(dataEmissao), 210 - M - 7, y + 15.5, { align: "right" });
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9.5);
+        tcol(mix(C.brandDeep, BRANCO, 0.78));
+        doc.text("às " + horaEmissao, 210 - M - 7, y + 21.5, { align: "right" });
+        y += 31 + 7;
 
-        /* cartão de totais + progresso */
-        var cardY = y, cardH = 49;
-        fill(C.surface);
-        doc.setDrawColor(C.line[0], C.line[1], C.line[2]);
-        doc.setLineWidth(0.3);
-        doc.roundedRect(M, cardY, W, cardH, 2.5, 2.5, "FD");
-        var x1 = M + 5;
-        var xMeio = M + W / 2 + 2;
-        var xTerco2 = M + W / 3 + 2;
-        var xTerco3 = M + (2 * W) / 3 + 2;
-        rotuloTxt("Receitas do mês", x1, cardY + 8);
-        valorTxt(totRec, x1, cardY + 15, C.brand);
-        rotuloTxt("Despesas do mês", xMeio, cardY + 8);
-        valorTxt(totDesp, xMeio, cardY + 15, C.ink);
-        rotuloTxt("Recebido", x1, cardY + 24);
-        valorTxt(recebido, x1, cardY + 31, C.brand);
-        rotuloTxt("Já pago", xTerco2, cardY + 24);
-        valorTxt(pago, xTerco2, cardY + 31, C.brand);
-        if (falta > 0) {
-          fill(C.warnSoft);
-          doc.roundedRect(xTerco3 - 3, cardY + 18.5, W / 3 - 3, 15.5, 2, 2, "F");
+        /* ---------- saldo previsto em destaque ---------- */
+        fill(C.brandSoft);
+        draw(mix(C.brand, BRANCO, 0.45));
+        doc.setLineWidth(0.4);
+        doc.roundedRect(M, y, W, 27, 6, 6, "FD");
+        rotuloCard("Saldo previsto", M + 7, y + 10, C.brandText);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(23);
+        tcol(saldo < 0 ? C.danger : C.brandText);
+        doc.text(textoPdf(fmtBRL.format(saldo)), M + 7, y + 21.5);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9.5);
+        tcol(C.ink2);
+        doc.text(textoPdf("Receitas de " + fmtBRL.format(totRec) + " menos despesas de " + fmtBRL.format(totDesp) + "."), 210 - M - 7, y + 21.5, { align: "right" });
+        y += 27 + 6;
+
+        /* ---------- cartões do resumo ---------- */
+        function cartao(x, cy, w, h, rotulo, valor, corValor, corPonto, fundo) {
+          if (fundo) {
+            fill(fundo);
+            doc.roundedRect(x, cy, w, h, 5, 5, "F");
+          } else {
+            fill(BRANCO);
+            draw(C.line);
+            doc.setLineWidth(0.35);
+            doc.roundedRect(x, cy, w, h, 5, 5, "FD");
+          }
+          if (corPonto) {
+            fill(corPonto);
+            doc.circle(x + 8, cy + 10, 1.6, "F");
+          }
+          rotuloCard(rotulo, x + (corPonto ? 13 : 7), cy + 11.5);
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(14.5);
+          tcol(corValor);
+          doc.text(textoPdf(fmtBRL.format(valor)), x + 7, cy + h - 5.5);
         }
-        rotuloTxt("Falta pagar", xTerco3, cardY + 24);
-        valorTxt(falta, xTerco3, cardY + 31, falta > 0 ? C.warn : C.ink);
-        var barY = cardY + 38;
-        fill(C.surface2);
-        doc.roundedRect(x1, barY, W - 42, 3.4, 1.7, 1.7, "F");
+        var gap = 5;
+        var w2 = (W - gap) / 2, w3 = (W - gap * 2) / 3, cardH = 24;
+        cartao(M, y, w2, cardH, "Receitas do mês", totRec, C.brandText, C.brand, null);
+        cartao(M + w2 + gap, y, w2, cardH, "Despesas do mês", totDesp, C.ink, C.danger, null);
+        y += cardH + gap;
+        cartao(M, y, w3, cardH, "Recebido", recebido, C.brandText, C.brand, null);
+        cartao(M + w3 + gap, y, w3, cardH, "Já pago", pago, C.brandText, C.brand, null);
+        cartao(M + (w3 + gap) * 2, y, w3, cardH, "Falta pagar", falta, falta > 0 ? C.warn : C.ink, falta > 0 ? C.warn : C.ink2, falta > 0 ? C.warnSoft : null);
+        y += cardH + 9;
+
+        /* ---------- barra de progresso arredondada ---------- */
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(10);
+        tcol(C.ink);
+        doc.text("Progresso do mês", M, y + 3);
+        if (totDesp > 0) {
+          doc.setFontSize(11);
+          tcol(C.brandText);
+          doc.text(pctPago + "% pago", 210 - M, y + 3, { align: "right" });
+        }
+        var barY = y + 6.5;
+        fill(C.barTrack);
+        doc.roundedRect(M, barY, W, 6, 3, 3, "F");
         if (pctPago > 0) {
           fill(C.brand);
-          doc.roundedRect(x1, barY, Math.max(3.4, (W - 42) * pctPago / 100), 3.4, 1.7, 1.7, "F");
-        }
-        if (totDesp > 0) {
-          doc.setFont("helvetica", "bold");
-          doc.setFontSize(9);
-          tcol(C.brand);
-          doc.text(pctPago + "% pago", x1 + W - 38, barY + 3);
+          doc.roundedRect(M, barY, Math.max(6, W * pctPago / 100), 6, 3, 3, "F");
         }
         doc.setFont("helvetica", "normal");
-        doc.setFontSize(8.5);
+        doc.setFontSize(9.5);
         tcol(C.ink2);
-        doc.text(textoPdf(textoProgresso), x1, barY + 8.5);
-        y = cardY + cardH + 10;
+        doc.text(textoPdf(textoProgresso), M, barY + 11.5);
+        y = barY + 18;
 
-        /* tabela de contas e receitas */
+        /* ---------- título da tabela ---------- */
         doc.setFont("helvetica", "bold");
-        doc.setFontSize(13);
+        doc.setFontSize(14);
         tcol(C.ink);
-        doc.text("Contas e receitas do mês", M, y);
-        y += 4;
+        doc.text("Contas e receitas do mês", M, y + 4);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9.5);
+        tcol(C.ink2);
+        doc.text(lista.length + (lista.length === 1 ? " lançamento" : " lançamentos"), 210 - M, y + 4, { align: "right" });
+        y += 9.5;
+
+        /* ---------- tabela detalhada ---------- */
         if (lista.length === 0) {
+          fill(C.altRow);
+          draw(C.line);
+          doc.setLineWidth(0.35);
+          doc.roundedRect(M, y, W, 22, 5, 5, "FD");
           doc.setFont("helvetica", "normal");
-          doc.setFontSize(10.5);
+          doc.setFontSize(11);
           tcol(C.ink2);
-          doc.text("Nenhuma conta nem receita neste mês.", M, y + 6);
+          doc.text("Nenhuma conta nem receita neste mês.", 105, y + 13.5, { align: "center" });
+          y += 22;
         } else {
-          var metaReceita = lista.map(function (oc) { return oc.receita; });
-          var corpo = lista.map(function (oc) {
-            var c = oc.conta;
-            var parcelaTxt = (c.tipo === "parcelada" && oc.parcela)
-              ? oc.parcela + " de " + Number(c.parcelasTotal || 0)
-              : "—";
-            return [
-              textoPdf(c.nome || "") + (oc.receita ? " (receita)" : ""),
-              rotuloTipo[c.tipo] || c.tipo || "",
-              (oc.receita ? "+ " : "") + textoPdf(fmtBRL.format(Number(c.valor) || 0)),
-              "Dia " + oc.dia,
-              textoPdf(c.categoria || "—"),
-              parcelaTxt,
-              oc.pago ? (oc.receita ? "Recebida" : "Pago") : "Pendente"
-            ];
-          });
-          doc.autoTable({
-            startY: y,
-            margin: { left: M, right: M },
-            head: [["Nome", "Tipo", "Valor", "Vencimento", "Categoria", "Parcela", "Situação"]],
-            body: corpo,
-            styles: { font: "helvetica", fontSize: 9.5, textColor: C.ink, lineColor: C.line, lineWidth: 0.2, cellPadding: 2.2 },
-            headStyles: { fillColor: C.brand, textColor: C.onBrand, fontStyle: "bold", fontSize: 8.8 },
-            alternateRowStyles: { fillColor: C.surface2 },
-            columnStyles: {
-              0: { fontStyle: "bold" },
-              2: { halign: "right" },
-              6: { halign: "center", fontStyle: "bold" }
-            },
-            didParseCell: function (data) {
-              if (data.section !== "body") return;
-              if (data.column.index === 2 && metaReceita[data.row.index]) data.cell.styles.textColor = C.brand;
-              if (data.column.index === 6) {
-                data.cell.styles.textColor = corpo[data.row.index][6] !== "Pendente" ? C.brand : C.warn;
-              }
-            },
-            willDrawCell: function (data) {
-              if (data.section !== "body" || data.column.index !== 6) return;
-              var pagoCell = corpo[data.row.index][6] !== "Pendente";
-              var d = data.doc;
-              var tw = d.getTextWidth(String(data.cell.raw));
-              var w = tw + 5, h = 5.6;
-              var x = data.cell.x + (data.cell.width - w) / 2;
-              var yy = data.cell.y + (data.cell.height - h) / 2;
-              var fundo = pagoCell ? C.brandSoft : C.warnSoft;
-              d.setFillColor(fundo[0], fundo[1], fundo[2]);
-              d.roundedRect(x, yy, w, h, 2.8, 2.8, "F");
+          var cols = [
+            { rotulo: "Nome", w: 48 },
+            { rotulo: "Tipo", w: 19 },
+            { rotulo: "Valor", w: 27 },
+            { rotulo: "Venc.", w: 17 },
+            { rotulo: "Categoria", w: 25 },
+            { rotulo: "Parcela", w: 16 },
+            { rotulo: "Situação", w: 30 }
+          ];
+          var colX = [M];
+          for (var ci = 1; ci < cols.length; ci++) colX.push(colX[ci - 1] + cols[ci - 1].w);
+          var HEAD_H = 10.5;
+
+          function desenhaCabecalho(ty) {
+            fill(C.brandDeep);
+            doc.roundedRect(M, ty, W, HEAD_H, 4, 4, "F");
+            fill(C.brandDeep);
+            doc.rect(M, ty + HEAD_H - 4, W, 4, "F");
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(8.8);
+            tcol(BRANCO);
+            for (var i = 0; i < cols.length; i++) {
+              var cx = colX[i], cw = cols[i].w;
+              if (i === 2) doc.text(cols[i].rotulo.toUpperCase(), cx + cw - 4, ty + 6.9, { align: "right" });
+              else if (i === 3 || i === 5 || i === 6) doc.text(cols[i].rotulo.toUpperCase(), cx + cw / 2, ty + 6.9, { align: "center" });
+              else doc.text(cols[i].rotulo.toUpperCase(), cx + 4, ty + 6.9);
             }
+          }
+          function fechaSegmento(segY, fimY) {
+            draw(C.line);
+            doc.setLineWidth(0.4);
+            doc.roundedRect(M, segY, W, fimY - segY, 4, 4, "S");
+          }
+
+          var linhas = lista.map(function (oc) {
+            var c = oc.conta;
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(10.8);
+            var nomeLinhas = doc.splitTextToSize(textoPdf(c.nome || "—"), cols[0].w - 8);
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(9.8);
+            var catLinhas = doc.splitTextToSize(textoPdf(c.categoria || "—"), cols[4].w - 6);
+            var obsLinhas = [];
+            if (c.observacoes) {
+              doc.setFontSize(8.8);
+              obsLinhas = doc.splitTextToSize(textoPdf(c.observacoes), cols[0].w - 8);
+              if (obsLinhas.length > 2) {
+                obsLinhas = obsLinhas.slice(0, 2);
+                obsLinhas[1] = obsLinhas[1] + "…";
+              }
+            }
+            var blocoNome = nomeLinhas.length * 5 + (obsLinhas.length ? 1 + obsLinhas.length * 4.1 : 0);
+            var blocoCat = catLinhas.length * 4.7;
+            var h = 6.6 + Math.max(blocoNome, blocoCat, 5);
+            return { oc: oc, nomeLinhas: nomeLinhas, catLinhas: catLinhas, obsLinhas: obsLinhas, blocoNome: blocoNome, h: h };
           });
+
+          var segY = y;
+          desenhaCabecalho(y);
+          y += HEAD_H;
+          linhas.forEach(function (ln, idx) {
+            if (y + ln.h > LIMITE) {
+              fechaSegmento(segY, y);
+              doc.addPage();
+              y = 16;
+              segY = y;
+              desenhaCabecalho(y);
+              y += HEAD_H;
+            }
+            var oc = ln.oc, c = oc.conta;
+            if (idx % 2 === 1) {
+              fill(C.altRow);
+              doc.rect(M, y, W, ln.h, "F");
+            }
+            draw(mix(C.line, BRANCO, 0.35));
+            doc.setLineWidth(0.2);
+            doc.line(M + 2, y + ln.h, 210 - M - 2, y + ln.h);
+            var midY = y + ln.h / 2 + 1.9;
+            /* nome + observações */
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(10.8);
+            tcol(C.ink);
+            var ny = y + (ln.h - ln.blocoNome) / 2 + 3.9;
+            ln.nomeLinhas.forEach(function (t) { doc.text(t, colX[0] + 4, ny); ny += 5; });
+            if (ln.obsLinhas.length) {
+              doc.setFont("helvetica", "italic");
+              doc.setFontSize(8.8);
+              tcol(C.ink2);
+              ny += 0.2;
+              ln.obsLinhas.forEach(function (t) { doc.text(t, colX[0] + 4, ny); ny += 4.1; });
+            }
+            /* tipo */
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(10);
+            tcol(C.ink2);
+            doc.text(oc.receita ? "Receita" : (rotuloTipo[c.tipo] || "—"), colX[1] + 4, midY);
+            /* valor */
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(10.8);
+            tcol(oc.receita ? C.brandText : C.ink);
+            doc.text((oc.receita ? "+ " : "") + textoPdf(fmtBRL.format(Number(c.valor) || 0)), colX[2] + cols[2].w - 4, midY, { align: "right" });
+            /* vencimento */
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(10);
+            tcol(C.ink2);
+            doc.text("Dia " + oc.dia, colX[3] + cols[3].w / 2, midY, { align: "center" });
+            /* categoria */
+            var cyT = y + ln.h / 2 - ((ln.catLinhas.length - 1) * 4.7) / 2 + 1.7;
+            ln.catLinhas.forEach(function (t) { doc.text(t, colX[4] + 3, cyT); cyT += 4.7; });
+            /* parcela */
+            doc.text((c.tipo === "parcelada" && oc.parcela) ? oc.parcela + "/" + Number(c.parcelasTotal || 0) : "—", colX[5] + cols[5].w / 2, midY, { align: "center" });
+            /* selo arredondado de situação */
+            var situacao = oc.pago ? (oc.receita ? "Recebida" : "Pago") : "Pendente";
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(9);
+            var tw = doc.getTextWidth(situacao);
+            var pw = tw + 10, ph = 6.8;
+            var px = colX[6] + (cols[6].w - pw) / 2, py = y + (ln.h - ph) / 2;
+            fill(oc.pago ? C.brandSoft : C.warnSoft);
+            doc.roundedRect(px, py, pw, ph, ph / 2, ph / 2, "F");
+            tcol(oc.pago ? C.brandText : C.warn);
+            doc.text(situacao, colX[6] + cols[6].w / 2, py + ph / 2 + 1.6, { align: "center" });
+            y += ln.h;
+          });
+
+          /* faixa de totais no rodapé da tabela */
+          var BAND_H = 17.5;
+          if (y + BAND_H > LIMITE) {
+            fechaSegmento(segY, y);
+            doc.addPage();
+            y = 16;
+            segY = y;
+          }
+          fill(C.brandSoft);
+          doc.roundedRect(M, y, W, BAND_H, 4, 4, "F");
+          fill(C.brandSoft);
+          doc.rect(M, y, W, 4, "F");
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(10.5);
+          tcol(C.ink);
+          doc.text("Totais do mês", M + 4, y + 7.8);
+          doc.setFontSize(10);
+          tcol(C.brandText);
+          doc.text("Receitas  " + textoPdf(fmtBRL.format(totRec)), M + 56, y + 7.8);
+          tcol(C.ink);
+          doc.text("Despesas  " + textoPdf(fmtBRL.format(totDesp)), 210 - M - 4, y + 7.8, { align: "right" });
+          if (partes.length) {
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(8.6);
+            tcol(C.ink2);
+            doc.text(textoPdf(partes.join(" • ") + " neste mês."), M + 4, y + 14);
+          }
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(9.5);
+          tcol(saldo < 0 ? C.danger : C.brandText);
+          doc.text("Saldo  " + textoPdf(fmtBRL.format(saldo)), 210 - M - 4, y + 14, { align: "right" });
+          y += BAND_H;
+          fechaSegmento(segY, y);
         }
 
         /* rodapé com numeração de páginas */
         var totalPaginas = doc.getNumberOfPages();
         for (var p = 1; p <= totalPaginas; p++) {
           doc.setPage(p);
+          draw(C.line);
+          doc.setLineWidth(0.3);
+          doc.line(M, 285, 210 - M, 285);
           doc.setFont("helvetica", "normal");
           doc.setFontSize(8.5);
           tcol(C.ink2);
-          doc.text(textoPdf("Relatório de " + rotulo.toLowerCase() + " • Despesas Mensais"), M, 290);
-          doc.text("Página " + p + " de " + totalPaginas, 210 - M, 290, { align: "right" });
+          doc.text(textoPdf("Relatório de " + rotulo.toLowerCase() + " • Despesas Mensais"), M, 289.5);
+          doc.text("Página " + p + " de " + totalPaginas, 210 - M, 289.5, { align: "right" });
         }
         doc.save("relatorio-" + mes + ".pdf");
         toast(lista.length === 0
           ? "Relatório de " + rotuloMes(mes).toLowerCase() + " exportado em PDF (sem lançamentos)."
           : "Relatório de " + rotuloMes(mes).toLowerCase() + " exportado em PDF.");
       }
+
       $("btn-export").addEventListener("click", exportarRelatorio);
 
       $("btn-new").addEventListener("click", function () { abrirFormConta(null); });
