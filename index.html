@@ -61,6 +61,12 @@
         --on-brand: #ffffff;
         --danger: #b3372a;
         --danger-soft: #fae7e2;
+        --receita-bg: #14724a;
+        --receita-bg-hover: #0d5636;
+        --receita-ink: #ffffff;
+        --conta-bg: #b3372a;
+        --conta-bg-hover: #93291e;
+        --conta-ink: #ffffff;
         --warn: #8a5f0d;
         --warn-soft: #f8eed3;
         --chip: #e7edf4;
@@ -81,6 +87,12 @@
         --on-brand: #04101f;
         --danger: #f0836f;
         --danger-soft: #2b120d;
+        --receita-bg: #4cc38a;
+        --receita-bg-hover: #6cd3a2;
+        --receita-ink: #04120b;
+        --conta-bg: #f0836f;
+        --conta-bg-hover: #f59a88;
+        --conta-ink: #2b120d;
         --warn: #f0c35c;
         --warn-soft: #2b2108;
         --chip: #000000;
@@ -247,6 +259,10 @@
       .btn-ghost { background: var(--surface); border-color: var(--line); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
       .btn-ghost:hover { color: var(--ink); border-color: var(--ink-2); background: var(--surface-2); }
       .btn-danger { background: var(--danger); color: #fff; }
+      .btn-receita { background: var(--receita-bg); color: var(--receita-ink); box-shadow: 0 6px 16px color-mix(in srgb, var(--receita-bg) 28%, transparent); }
+      .btn-receita:hover { background: var(--receita-bg-hover); }
+      .btn-conta { background: var(--conta-bg); color: var(--conta-ink); box-shadow: 0 6px 16px color-mix(in srgb, var(--conta-bg) 28%, transparent); }
+      .btn-conta:hover { background: var(--conta-bg-hover); }
       .btn-small { min-height: 38px; padding: 7px 13px; font-size: 14px; }
       .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
       .form-error { display: none; color: var(--danger); font-size: 14px; margin: 4px 0 10px; font-weight: 600; }
@@ -1021,11 +1037,11 @@
         <div class="toolbar">
           <span class="count" id="bill-count"></span>
           <div class="toolbar-actions">
-            <button class="btn btn-ghost" id="btn-new-receita" type="button">
+            <button class="btn btn-receita" id="btn-new-receita" type="button">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
               Nova receita
             </button>
-            <button class="btn btn-primary" id="btn-new" type="button">
+            <button class="btn btn-conta" id="btn-new" type="button">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
               Nova conta
             </button>
@@ -1046,8 +1062,8 @@
           <h2>Nenhuma conta nem receita neste mês</h2>
           <p>Adicione uma conta a pagar ou uma receita para acompanhar o mês.</p>
           <div class="btn-row" style="justify-content:center">
-            <button class="btn btn-primary" id="btn-new-empty" type="button">Nova conta</button>
-            <button class="btn btn-ghost" id="btn-new-receita-empty" type="button">Nova receita</button>
+            <button class="btn btn-conta" id="btn-new-empty" type="button">Nova conta</button>
+            <button class="btn btn-receita" id="btn-new-receita-empty" type="button">Nova receita</button>
           </div>
         </div>
       </div>
