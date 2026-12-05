@@ -625,11 +625,7 @@
       .chip-soon { background: var(--warn-soft); color: var(--warn); }
       .bill.is-due-soon { border-color: var(--warn); }
 
-      /* ---------- gráficos ---------- */
-      .charts { margin-bottom: 16px; }
-      .charts > h2 { font-size: 17px; font-weight: 700; margin: 2px 2px 12px; }
-      .charts-grid { display: grid; gap: 12px; }
-      @media (min-width: 720px) { .charts-grid { grid-template-columns: 1fr 1fr; } }
+      /* ---------- cartões de seção (resumo do ano) ---------- */
       .chart-card {
         background: var(--surface);
         border: 1px solid var(--line);
@@ -637,53 +633,7 @@
         padding: 16px 18px;
         min-width: 0;
       }
-      .chart-card h3 { font-size: 15px; font-weight: 700; }
       .chart-sub { color: var(--ink-2); font-size: 13px; margin: 3px 0 12px; }
-      .chart-vazio { color: var(--ink-2); font-size: 14px; margin: 6px 0 2px; }
-      .chart-wrap svg { display: block; max-width: 100%; }
-
-      /* ---------- orçamento por categoria ---------- */
-      .budgets { margin-bottom: 16px; }
-      .budgets-head { display: flex; align-items: center; gap: 10px; margin: 2px 2px 12px; }
-      .budgets-head h2 { font-size: 17px; font-weight: 700; flex: 1; min-width: 140px; }
-      .budgets-head .btn { flex: none; }
-      .budgets-empty { color: var(--ink-2); font-size: 14px; margin: 4px 0 2px; }
-      .budget-row {
-        border: 1px solid var(--line);
-        border-radius: 12px;
-        padding: 12px 14px;
-        margin-top: 10px;
-        background: var(--surface);
-      }
-      .budget-row.is-over { border-color: var(--danger); background: var(--danger-soft); }
-      .budget-top { display: flex; align-items: center; gap: 8px; }
-      .budget-name { font-weight: 700; font-size: 15px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
-      .budget-actions { display: flex; gap: 2px; flex: none; }
-      .budget-actions button {
-        width: 34px; height: 34px;
-        display: inline-flex; align-items: center; justify-content: center;
-        border: none; background: transparent; border-radius: 8px; color: var(--ink-2);
-      }
-      .budget-actions button:hover { background: var(--surface-2); color: var(--ink); }
-      .budget-actions button.del:hover { color: var(--danger); }
-      .budget-actions svg { width: 16px; height: 16px; }
-      .budget-bar {
-        height: 9px; border-radius: 999px;
-        background: color-mix(in srgb, var(--line) 55%, transparent);
-        overflow: hidden; margin-top: 9px;
-      }
-      .budget-fill { height: 100%; background: var(--brand); border-radius: 999px; transition: width 0.35s ease; }
-      .budget-row.is-over .budget-fill { background: var(--danger); }
-      .budget-sub { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; font-size: 13px; color: var(--ink-2); }
-      .budget-nums { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 600; font-size: 13.5px; color: var(--ink); white-space: nowrap; }
-      .budget-row.is-over .budget-sub { color: var(--danger); font-weight: 600; }
-      .budget-row.is-over .budget-nums { color: var(--danger); }
-      .budget-over-badge {
-        background: var(--danger); color: #fff;
-        font-size: 11.5px; font-weight: 700;
-        border-radius: 999px; padding: 2px 9px;
-        white-space: nowrap;
-      }
 
       /* ---------- resumo do ano ---------- */
       .year-summary { margin-bottom: 16px; }
@@ -1132,11 +1082,10 @@
       }
       #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-      /* ---------- telas grandes (computador): painel largo em duas colunas ----------
+      /* ---------- telas grandes (computador): painel largo ----------
          No celular o .dash é um bloco comum e tudo continua em uma coluna só.
-         A partir de 1024px o conteúdo alarga e as seções do topo se organizam:
-         resumo + ações + orçamento na coluna esquerda, gráficos na direita,
-         avisos e resumo do ano ocupando a largura toda. */
+         A partir de 1024px o conteúdo alarga: avisos no topo, resumo e
+         ações em seguida e resumo do ano ocupando a largura toda. */
       @media (min-width: 1024px) {
         .app-wrap { max-width: 1200px; }
         .dash {
@@ -1148,10 +1097,7 @@
         .dash .alerts-panel { grid-column: 1 / -1; grid-row: 1; }
         .dash .summary { grid-column: 1; grid-row: 2; }
         .dash .actions-row { grid-column: 1; grid-row: 3; }
-        .dash .budgets { grid-column: 1; grid-row: 4; }
-        .dash .charts { grid-column: 2; grid-row: 2 / span 3; }
-        .dash .charts-grid { grid-template-columns: 1fr; }
-        .dash .year-summary { grid-column: 1 / -1; grid-row: 5; }
+        .dash .year-summary { grid-column: 1 / -1; grid-row: 4; }
         .dash .summary .stat strong { font-size: 17px; }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -1376,37 +1322,6 @@
             <ul class="alert-list" id="alerts-proximas"></ul>
           </div>
           <p class="alerts-hint" id="alerts-hint" hidden></p>
-        </div>
-
-        <div class="charts" id="charts-section">
-          <h2>Gráficos</h2>
-          <div class="charts-grid">
-            <div class="chart-card">
-              <h3>Evolução do saldo</h3>
-              <p class="chart-sub" id="chart-saldo-sub">Receitas menos despesas · últimos 12 meses</p>
-              <div class="chart-wrap" id="chart-saldo"></div>
-            </div>
-            <div class="chart-card">
-              <h3>Despesas por categoria</h3>
-              <p class="chart-sub" id="chart-cat-sub">Mês visível</p>
-              <div class="chart-wrap" id="chart-categorias"></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="budgets" id="budgets-section">
-          <div class="budgets-head">
-            <h2>Orçamento por categoria</h2>
-            <button class="btn btn-ghost btn-small" id="btn-novo-orcamento" type="button">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-              Definir teto
-            </button>
-          </div>
-          <div class="chart-card">
-            <p class="chart-sub" id="budgets-sub" style="margin-top:0">Tetos mensais por categoria</p>
-            <div id="budgets-list"></div>
-            <p class="budgets-empty" id="budgets-empty">Nenhum teto definido ainda. Defina um teto — por exemplo, Mercado R$ 800 — para acompanhar quanto já foi gasto na categoria no mês e ser avisado aqui quando passar do teto.</p>
-          </div>
         </div>
 
         <div class="year-summary" id="year-section">
@@ -1734,7 +1649,6 @@
       var contas = [];               // docs da coleção "contas"
       var pagamentos = {};           // chave contaId|mes -> true
       var avisos = {};               // chave contaId|mes -> doc da coleção "avisos"
-      var orcamentos = {};           // chave categoria normalizada -> { categoria, teto } da coleção "orcamentos"
       var mesVisivel = mesAtualStr();
       var auth = null;               // Firebase Authentication
       var usuarioAtual = null;       // { uid, nome, email } de quem está logado
@@ -2146,10 +2060,6 @@
           };
         } else if (op.kind === "avisos.delete") {
           delete avisos[op.contaId + "|" + op.mes];
-        } else if (op.kind === "orcamentos.set") {
-          orcamentos[op.docId] = { categoria: op.data.categoria, teto: Number(op.data.teto) || 0 };
-        } else if (op.kind === "orcamentos.delete") {
-          delete orcamentos[op.docId];
         }
       }
       function aplicarFilaSobreEstado() {
@@ -2194,12 +2104,6 @@
         }
         if (op.kind === "avisos.delete") {
           return db.collection("avisos").doc(op.docId).delete();
-        }
-        if (op.kind === "orcamentos.set") {
-          return db.collection("orcamentos").doc(op.docId).set(materializarDados(op));
-        }
-        if (op.kind === "orcamentos.delete") {
-          return db.collection("orcamentos").doc(op.docId).delete();
         }
         return Promise.resolve();
       }
@@ -2343,17 +2247,6 @@
           if (desbloqueado) render();
         }, function (err) {
           toast("Erro ao sincronizar os avisos: " + (err && err.message ? err.message : err));
-        });
-        db.collection("orcamentos").onSnapshot(function (snap) {
-          orcamentos = {};
-          snap.forEach(function (doc) {
-            var d = doc.data();
-            orcamentos[doc.id] = { categoria: d.categoria || doc.id, teto: Number(d.teto) || 0 };
-          });
-          aplicarFilaSobreEstado();
-          if (desbloqueado) render();
-        }, function (err) {
-          toast("Erro ao sincronizar os orçamentos: " + (err && err.message ? err.message : err));
         });
       }
 
@@ -2694,197 +2587,19 @@
         $("receita-list").innerHTML = visReceitas.map(itemHtml).join("");
         $("bill-list").innerHTML = visDespesas.map(itemHtml).join("");
         atualizarBarraSelecao();
-        renderGraficos();
-        renderOrcamentos();
         renderResumoAno();
       }
 
-      /* ================= gráficos =================
-         Dois gráficos em SVG gerados na hora, sem biblioteca externa:
-         1) evolução do saldo (receitas − despesas) dos últimos 12 meses
-            até o mês visível, em barras — azul do painel quando positivo,
-            vermelho quando negativo, mês visível em destaque;
-         2) despesas por categoria no mês visível, em barras horizontais
-            com valor e percentual. Os dois usam as mesmas ocorrências do
-         painel (ocorrenciasDoMes) e respeitam a aba de dono ativa, o tema
-         claro/escuro e a cor do painel (lidas das variáveis CSS). */
-      var fmtCompacto = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", notation: "compact", maximumFractionDigits: 1 });
-      function corVar(nome) {
-        try { return getComputedStyle(document.documentElement).getPropertyValue(nome).trim(); } catch (e) { return ""; }
-      }
+      /* filtro de dono usado pelo resumo do ano: respeita a aba ativa
+         ("geral" = só as minhas, "compartilhadas" = só as compartilhadas) */
       function donoFiltroOk(c) {
         return pertenceAba(c);
-      }
-      function dadosSaldo12() {
-        var meses = [];
-        for (var i = 11; i >= 0; i--) meses.push(somarMeses(mesVisivel, -i));
-        return meses.map(function (m) {
-          var rec = 0, desp = 0;
-          ocorrenciasDoMes(m).forEach(function (oc) {
-            if (!donoFiltroOk(oc.conta)) return;
-            var v = Number(oc.conta.valor) || 0;
-            if (oc.receita) rec += v; else desp += v;
-          });
-          return { mes: m, receitas: rec, despesas: desp, saldo: rec - desp };
-        });
-      }
-      function dadosCategoriasMes() {
-        var mapa = {}, ordem = [];
-        ocorrenciasDoMes(mesVisivel).forEach(function (oc) {
-          if (oc.receita || !donoFiltroOk(oc.conta)) return;
-          var cat = String(oc.conta.categoria || "").trim() || "Sem categoria";
-          if (!(cat in mapa)) { mapa[cat] = 0; ordem.push(cat); }
-          mapa[cat] += Number(oc.conta.valor) || 0;
-        });
-        var lista = ordem.map(function (cat) { return { categoria: cat, total: mapa[cat] }; })
-          .filter(function (d) { return d.total > 0; })
-          .sort(function (a, b) { return b.total - a.total; });
-        if (lista.length > 8) {
-          var somaResto = 0;
-          lista.slice(7).forEach(function (d) { somaResto += d.total; });
-          lista = lista.slice(0, 7);
-          lista.push({ categoria: "Outras", total: somaResto });
-        }
-        return lista;
-      }
-      function corParaHsl(cor) {
-        var r = 13, g = 58, b = 117;
-        if (cor && cor.charAt(0) === "#") {
-          var hex = cor.slice(1);
-          if (hex.length === 3) hex = hex.charAt(0) + hex.charAt(0) + hex.charAt(1) + hex.charAt(1) + hex.charAt(2) + hex.charAt(2);
-          r = parseInt(hex.slice(0, 2), 16); g = parseInt(hex.slice(2, 4), 16); b = parseInt(hex.slice(4, 6), 16);
-        } else if (cor) {
-          var m = cor.match(/[\d.]+/g);
-          if (m && m.length >= 3) { r = Number(m[0]); g = Number(m[1]); b = Number(m[2]); }
-        }
-        r /= 255; g /= 255; b /= 255;
-        var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, h = 0, s = 0;
-        if (mx !== mn) {
-          var d = mx - mn;
-          s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
-          if (mx === r) h = (g - b) / d + (g < b ? 6 : 0);
-          else if (mx === g) h = (b - r) / d + 2;
-          else h = (r - g) / d + 4;
-          h *= 60;
-        }
-        return { h: h, s: s * 100, l: l * 100 };
-      }
-      /* paleta das categorias: gira o tom da cor do painel, mantendo
-         saturação e brilho legíveis no tema claro e no AMOLED */
-      function corCategoria(i) {
-        var hsl = corParaHsl(corVar("--brand"));
-        var dark = document.documentElement.getAttribute("data-theme") === "dark";
-        var h = Math.round((hsl.h + i * 47) % 360);
-        var s = Math.round(Math.max(42, Math.min(72, hsl.s)));
-        var l = Math.round(dark ? Math.max(50, Math.min(66, hsl.l)) : Math.max(34, Math.min(52, hsl.l)));
-        return "hsl(" + h + ", " + s + "%, " + l + "%)";
-      }
-      var MESES_CURTOS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
-      function rotuloMesCurto(mesStr) {
-        var p = mesStr.split("-");
-        var base = MESES_CURTOS[Number(p[1]) - 1] || "";
-        return Number(p[1]) === 1 ? base + "/" + p[0].slice(2) : base;
-      }
-      function renderGraficoSaldo() {
-        var wrap = $("chart-saldo");
-        if (!wrap) return;
-        var sub = $("chart-saldo-sub");
-        if (sub) sub.textContent = "Receitas menos despesas · até " + rotuloMes(mesVisivel).toLowerCase();
-        var dados = dadosSaldo12();
-        var temMov = false;
-        dados.forEach(function (d) { if (d.receitas > 0 || d.despesas > 0) temMov = true; });
-        if (!temMov) {
-          wrap.innerHTML = '<p class="chart-vazio">Sem movimentação nos últimos 12 meses.</p>';
-          return;
-        }
-        var W = Math.max(280, wrap.clientWidth || 320);
-        var maxPos = 0, maxNeg = 0;
-        dados.forEach(function (d) {
-          if (d.saldo > maxPos) maxPos = d.saldo;
-          if (-d.saldo > maxNeg) maxNeg = -d.saldo;
-        });
-        var padTop = 22, padBottom = maxNeg > 0 ? 40 : 24, H = 226;
-        var plotH = H - padTop - padBottom;
-        var total = (maxPos + maxNeg) || 1;
-        var zeroY = padTop + plotH * (maxPos / total);
-        var slot = W / dados.length;
-        var barW = Math.max(10, Math.min(38, slot * 0.58));
-        var brand = corVar("--brand") || "#0d3a75";
-        var danger = corVar("--danger") || "#b3372a";
-        var ink2 = corVar("--ink-2") || "#52667c";
-        var line = corVar("--line") || "#d2dde9";
-        var p = ['<svg viewBox="0 0 ' + W + " " + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Gráfico de evolução do saldo nos últimos 12 meses">'];
-        p.push('<line x1="0" y1="' + zeroY.toFixed(1) + '" x2="' + W + '" y2="' + zeroY.toFixed(1) + '" stroke="' + line + '" stroke-width="1" />');
-        dados.forEach(function (d, i) {
-          var cx = slot * i + slot / 2;
-          var h = Math.abs(d.saldo) / total * plotH;
-          if (d.saldo !== 0 && h < 2) h = 2;
-          var y = d.saldo >= 0 ? zeroY - h : zeroY;
-          var ultimo = i === dados.length - 1;
-          p.push('<rect x="' + (cx - barW / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3" fill="' + (d.saldo >= 0 ? brand : danger) + '" opacity="' + (ultimo ? "1" : "0.55") + '"><title>' + esc(rotuloMes(d.mes)) + " — saldo " + esc(fmtBRL.format(d.saldo)) + "</title></rect>");
-          if (d.saldo !== 0) {
-            var lx = Math.max(30, Math.min(W - 30, cx));
-            var ly = d.saldo >= 0 ? y - 5 : y + h + 12;
-            p.push('<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="600" fill="' + ink2 + '">' + esc(fmtCompacto.format(d.saldo)) + "</text>");
-          }
-          p.push('<text x="' + cx.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="10" fill="' + ink2 + '">' + esc(rotuloMesCurto(d.mes)) + "</text>");
-        });
-        p.push("</svg>");
-        wrap.innerHTML = p.join("");
-      }
-      function renderGraficoCategorias() {
-        var wrap = $("chart-categorias");
-        if (!wrap) return;
-        var sub = $("chart-cat-sub");
-        if (sub) sub.textContent = "Em " + rotuloMes(mesVisivel).toLowerCase() + (filtroDono === "geral" ? "" : " · compartilhadas");
-        var dados = dadosCategoriasMes();
-        if (!dados.length) {
-          wrap.innerHTML = '<p class="chart-vazio">Nenhuma despesa neste mês.</p>';
-          return;
-        }
-        var W = Math.max(280, wrap.clientWidth || 320);
-        var totalGeral = 0;
-        dados.forEach(function (d) { totalGeral += d.total; });
-        var max = dados[0].total || 1;
-        var rowH = 42, H = dados.length * rowH;
-        var ink = corVar("--ink") || "#101c2b";
-        var ink2 = corVar("--ink-2") || "#52667c";
-        var track = corVar("--line") || "#d2dde9";
-        var p = ['<svg viewBox="0 0 ' + W + " " + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Gráfico de despesas por categoria em ' + esc(rotuloMes(mesVisivel)) + '">'];
-        dados.forEach(function (d, i) {
-          var y0 = i * rowH;
-          var nome = d.categoria.length > 24 ? d.categoria.slice(0, 23) + "…" : d.categoria;
-          var pct = totalGeral > 0 ? Math.round(d.total / totalGeral * 100) : 0;
-          var bw = Math.max(10, d.total / max * W);
-          p.push('<text x="0" y="' + (y0 + 13) + '" font-size="12.5" font-weight="600" fill="' + ink + '">' + esc(nome) + "</text>");
-          p.push('<text x="' + W + '" y="' + (y0 + 13) + '" text-anchor="end" font-size="12" fill="' + ink2 + '" font-family="\'IBM Plex Mono\', ui-monospace, monospace">' + esc(fmtBRL.format(d.total)) + " · " + pct + "%</text>");
-          p.push('<rect x="0" y="' + (y0 + 21) + '" width="' + W + '" height="11" rx="5.5" fill="' + track + '" opacity="0.55" />');
-          p.push('<rect x="0" y="' + (y0 + 21) + '" width="' + bw.toFixed(1) + '" height="11" rx="5.5" fill="' + corCategoria(i) + '"><title>' + esc(d.categoria) + ": " + esc(fmtBRL.format(d.total)) + " (" + pct + "%)</title></rect>");
-        });
-        p.push("</svg>");
-        wrap.innerHTML = p.join("");
-      }
-      function renderGraficos() {
-        if (!desbloqueado) return;
-        renderGraficoSaldo();
-        renderGraficoCategorias();
-      }
-      /* redesenha ao redimensionar a tela e ao trocar tema ou cor do painel */
-      var graficosResizeTimer = null;
-      window.addEventListener("resize", function () {
-        clearTimeout(graficosResizeTimer);
-        graficosResizeTimer = setTimeout(renderGraficos, 180);
-      });
-      if (window.MutationObserver) {
-        new MutationObserver(function () { renderGraficos(); })
-          .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-accent"] });
       }
 
       /* ================= resumo do ano =================
          Totais de janeiro até o mês visível — receitas, despesas e
          saldo do ano. Usa as mesmas ocorrências do painel
-         (ocorrenciasDoMes) e respeita a aba de dono ativa, igual aos
-         gráficos e ao orçamento. */
+         (ocorrenciasDoMes) e respeita a aba de dono ativa. */
       function totaisDoMes(mes) {
         var t = { receitas: 0, despesas: 0, recebido: 0, pago: 0 };
         ocorrenciasDoMes(mes).forEach(function (oc) {
@@ -2924,172 +2639,6 @@
         saldoAnoEl.textContent = fmtBRL.format(saldoAno);
         saldoAnoEl.className = "cy-val" + (saldoAno < 0 ? " neg" : " ok");
       }
-
-      /* ================= orçamento por categoria =================
-         Tetos mensais por categoria, salvos na coleção "orcamentos" do
-         Firestore (um documento por categoria, com o id sendo a categoria
-         normalizada — sem acento e em minúsculas — para "Mercado" e
-         "mercado" serem o mesmo teto). Valem em todos os aparelhos e
-         passam pela mesma fila offline das contas: definir, editar ou
-         remover um teto sem internet guarda neste aparelho e envia
-         sozinho quando a conexão voltar. O gasto mostrado é o total de
-         despesas da categoria no mês visível, respeitando a aba de dono
-         ativa (igual ao gráfico de despesas por categoria). Quando o
-         gasto passa do teto, a linha fica vermelha com o selo
-         "Acima do teto" e quanto passou. */
-      var editandoOrcamento = null;   // chave normalizada do teto em edição
-
-      function chaveCategoria(cat) {
-        return normalizarBusca(String(cat || "").trim()).replace(/\//g, "-");
-      }
-      function gastosPorCategoriaMes() {
-        var mapa = {};
-        ocorrenciasDoMes(mesVisivel).forEach(function (oc) {
-          if (oc.receita || !donoFiltroOk(oc.conta)) return;
-          var chave = chaveCategoria(categoriaDe(oc.conta));
-          mapa[chave] = (mapa[chave] || 0) + (Number(oc.conta.valor) || 0);
-        });
-        return mapa;
-      }
-      function renderOrcamentos() {
-        var lista = $("budgets-list");
-        if (!lista) return;
-        var sub = $("budgets-sub");
-        if (sub) sub.textContent = "Tetos mensais · " + rotuloMes(mesVisivel).toLowerCase()
-          + (filtroDono === "geral" ? "" : " · só compartilhadas");
-        var chaves = Object.keys(orcamentos);
-        $("budgets-empty").hidden = chaves.length > 0;
-        if (!chaves.length) { lista.innerHTML = ""; return; }
-        var gastos = gastosPorCategoriaMes();
-        var linhas = chaves.map(function (chave) {
-          var o = orcamentos[chave];
-          var teto = Number(o.teto) || 0;
-          var gasto = gastos[chave] || 0;
-          var pct = teto > 0 ? Math.round(gasto / teto * 100) : (gasto > 0 ? 100 : 0);
-          return {
-            chave: chave,
-            nome: o.categoria || chave,
-            teto: teto,
-            gasto: gasto,
-            pct: pct,
-            estourou: teto > 0 && gasto > teto
-          };
-        });
-        linhas.sort(function (a, b) {
-          if (a.estourou !== b.estourou) return a.estourou ? -1 : 1;
-          if (b.pct !== a.pct) return b.pct - a.pct;
-          return a.nome.localeCompare(b.nome, "pt-BR");
-        });
-        lista.innerHTML = linhas.map(function (l) {
-          var detalhe = l.estourou
-            ? "passou " + fmtBRL.format(l.gasto - l.teto) + " do teto"
-            : "faltam " + fmtBRL.format(Math.max(0, l.teto - l.gasto));
-          return '<div class="budget-row' + (l.estourou ? " is-over" : "") + '" data-orc="' + esc(l.chave) + '">'
-            + '<div class="budget-top"><span class="budget-name">' + esc(l.nome) + "</span>"
-            + '<span class="budget-actions">'
-            + '<button type="button" data-orc-act="edit" aria-label="Editar teto de ' + esc(l.nome) + '" title="Editar teto">' + ICON_EDIT + "</button>"
-            + '<button type="button" class="del" data-orc-act="del" aria-label="Remover teto de ' + esc(l.nome) + '" title="Remover teto">' + ICON_TRASH + "</button>"
-            + "</span></div>"
-            + '<div class="budget-bar"><div class="budget-fill" style="width:' + Math.min(100, l.pct) + '%"></div></div>'
-            + '<div class="budget-sub"><span class="budget-nums">' + fmtBRL.format(l.gasto) + " de " + fmtBRL.format(l.teto) + "</span>"
-            + "<span>· " + esc(detalhe) + " · " + l.pct + "% do teto</span>"
-            + (l.estourou ? '<span class="budget-over-badge">Acima do teto</span>' : "")
-            + "</div></div>";
-        }).join("");
-      }
-
-      function abrirFormOrcamento(chave) {
-        editandoOrcamento = chave || null;
-        var atual = chave ? orcamentos[chave] : null;
-        var cats = [];
-        function addCat(c) {
-          c = String(c || "").trim();
-          if (c && cats.indexOf(c) < 0) cats.push(c);
-        }
-        CATEGORIAS.forEach(addCat);
-        contas.forEach(function (c) { if (c.natureza !== "receita") addCat(c.categoria); });
-        Object.keys(orcamentos).forEach(function (k) { addCat(orcamentos[k].categoria); });
-        cats.sort(function (a, b) { return a.localeCompare(b, "pt-BR"); });
-        var opcoes = cats.map(function (cat) { return '<option value="' + esc(cat) + '">'; }).join("");
-        abrirModal(
-          "<h2>" + (atual ? "Editar teto da categoria" : "Definir teto da categoria") + "</h2>"
-          + '<form id="form-orcamento" novalidate>'
-          + '<div class="field"><label for="o-categoria">Categoria</label>'
-          + '<input id="o-categoria" type="text" list="lista-categorias-orc" value="' + (atual ? esc(atual.categoria) : "") + '" placeholder="Ex.: Mercado, Moradia, Transporte…" />'
-          + '<datalist id="lista-categorias-orc">' + opcoes + "</datalist>"
-          + '<span class="hint">O teto vale para todos os meses e fica salvo no banco, valendo em todos os aparelhos.</span></div>'
-          + '<div class="field"><label for="o-teto">Teto mensal (R$)</label>'
-          + '<input id="o-teto" type="text" inputmode="decimal" value="' + (atual ? valorParaInput(Number(atual.teto) || 0) : "") + '" placeholder="Ex.: 800,00" /></div>'
-          + '<p class="form-error" id="orcamento-error"></p>'
-          + '<div class="btn-row">'
-          + '<button class="btn btn-primary" type="submit">Salvar teto</button>'
-          + '<button class="btn btn-ghost" type="button" id="btn-cancelar-orcamento">Cancelar</button>'
-          + "</div></form>"
-        );
-        $("btn-cancelar-orcamento").addEventListener("click", fecharModal);
-        $("form-orcamento").addEventListener("submit", salvarOrcamento);
-        setTimeout(function () { var n = $("o-categoria"); if (n) n.focus(); }, 30);
-      }
-      function salvarOrcamento(ev) {
-        ev.preventDefault();
-        var erro = $("orcamento-error");
-        erro.classList.remove("show");
-        function falhar(msg) { erro.textContent = msg; erro.classList.add("show"); }
-        var nome = $("o-categoria").value.trim();
-        var teto = parseValor($("o-teto").value);
-        if (!nome) return falhar("Escolha ou digite a categoria.");
-        if (isNaN(teto) || teto <= 0) return falhar("Informe um teto maior que zero.");
-        var chave = chaveCategoria(nome);
-        if (!chave) return falhar("Escolha ou digite a categoria.");
-        var chaveAntiga = editandoOrcamento;
-        tentarEscrita({
-          kind: "orcamentos.set",
-          docId: chave,
-          data: { categoria: nome, teto: teto },
-          tsFields: ["atualizadoEm"]
-        }).then(function (res) {
-          /* renomear a categoria move o teto para o novo documento */
-          if (chaveAntiga && chaveAntiga !== chave) {
-            tentarEscrita({ kind: "orcamentos.delete", docId: chaveAntiga });
-          }
-          fecharModal();
-          toast(res && res.queued
-            ? "Teto guardado neste aparelho — será enviado quando a internet voltar."
-            : "Teto de " + nome + " salvo: " + fmtBRL.format(teto) + " por mês.");
-        });
-      }
-      function confirmarApagarOrcamento(chave) {
-        var o = orcamentos[chave];
-        if (!o) return;
-        abrirModal(
-          "<h2>Remover este teto?</h2>"
-          + '<p style="margin:0 0 6px"><strong>' + esc(o.categoria) + "</strong> — teto de " + fmtBRL.format(Number(o.teto) || 0) + " por mês</p>"
-          + '<p style="margin:0 0 18px;color:var(--ink-2)">O teto sai do painel em todos os aparelhos. As contas da categoria não mudam.</p>'
-          + '<div class="btn-row">'
-          + '<button class="btn btn-danger" type="button" id="btn-confirmar-apagar-orc">Remover teto</button>'
-          + '<button class="btn btn-ghost" type="button" id="btn-cancelar-apagar-orc">Cancelar</button>'
-          + "</div>"
-        );
-        $("btn-cancelar-apagar-orc").addEventListener("click", fecharModal);
-        $("btn-confirmar-apagar-orc").addEventListener("click", function () {
-          tentarEscrita({ kind: "orcamentos.delete", docId: chave }).then(function (res) {
-            fecharModal();
-            toast(res && res.queued
-              ? "Teto removido neste aparelho — a remoção será enviada quando a internet voltar."
-              : "Teto removido.");
-          });
-        });
-      }
-      $("btn-novo-orcamento").addEventListener("click", function () { abrirFormOrcamento(null); });
-      $("budgets-list").addEventListener("click", function (ev) {
-        var btn = ev.target.closest("button[data-orc-act]");
-        if (!btn) return;
-        var row = btn.closest("[data-orc]");
-        if (!row) return;
-        var chave = row.getAttribute("data-orc");
-        if (btn.getAttribute("data-orc-act") === "edit") abrirFormOrcamento(chave);
-        else confirmarApagarOrcamento(chave);
-      });
 
       /* ================= notificações de vencimento ================= */
       var notificacaoAparelhoEnviada = false;
@@ -3597,7 +3146,6 @@
         $("modal-overlay").classList.remove("open");
         $("modal-card").innerHTML = "";
         editandoId = null;
-        editandoOrcamento = null;
       }
       $("modal-overlay").addEventListener("click", function (ev) {
         if (ev.target === $("modal-overlay")) fecharModal();
@@ -4201,7 +3749,7 @@
 
       /* ================= backup dos dados (exportar / importar JSON) =================
          Exporta TODAS as contas e receitas do painel (não só o mês visível),
-         junto com as marcações de pago/recebido e os orçamentos, num arquivo
+         junto com as marcações de pago/recebido, num arquivo
          JSON para guardar. Na importação, cada conta é identificada pelo seu
          ID: o que já existe no painel é ignorado, sem duplicar. */
       function tsParaMsBackup(v) {
@@ -4249,10 +3797,6 @@
           var partes = chave.split("|");
           return { contaId: partes[0] || "", mes: partes[1] || "" };
         }).filter(function (p) { return p.contaId && p.mes; });
-        var listaOrcamentos = Object.keys(orcamentos).map(function (chave) {
-          var o = orcamentos[chave] || {};
-          return { categoria: o.categoria || chave, teto: Number(o.teto) || 0 };
-        });
         var backup = {
           app: "Financeiro",
           tipo: "backup",
@@ -4260,8 +3804,7 @@
           exportadoEm: new Date().toISOString(),
           totalContas: contas.filter(visivelParaMim).length,
           contas: contas.filter(visivelParaMim).map(contaParaBackup),
-          pagamentos: listaPagamentos,
-          orcamentos: listaOrcamentos
+          pagamentos: listaPagamentos
         };
         var texto = JSON.stringify(backup, null, 2);
         var blob = new Blob([texto], { type: "application/json;charset=utf-8" });
@@ -4366,25 +3909,10 @@
               pagamentosNovos.push({ contaId: contaId, mes: mes });
             });
           }
-          /* orçamentos do backup: só categorias que ainda não têm teto */
-          var orcamentosNovos = [];
-          var vistosOrc = {};
-          if (parsed && Array.isArray(parsed.orcamentos)) {
-            parsed.orcamentos.forEach(function (o) {
-              if (!o || typeof o !== "object") return;
-              var cat = String(o.categoria == null ? "" : o.categoria).trim();
-              var teto = Number(o.teto);
-              if (!cat || !(teto > 0)) return;
-              var chave = chaveCategoria(cat);
-              if (!chave || orcamentos[chave] || vistosOrc[chave]) return;
-              vistosOrc[chave] = true;
-              orcamentosNovos.push({ chave: chave, categoria: cat, teto: teto });
-            });
-          }
 
           var nRecNovas = novas.filter(function (n) { return n.data.natureza === "receita"; }).length;
           var nDespNovas = novas.length - nRecNovas;
-          var temAlgo = novas.length > 0 || pagamentosNovos.length > 0 || orcamentosNovos.length > 0;
+          var temAlgo = novas.length > 0 || pagamentosNovos.length > 0;
 
           var linhas = [];
           linhas.push('<p style="margin:0 0 8px">O arquivo tem <strong>' + listaBruta.length + (listaBruta.length === 1 ? " conta/receita" : " contas/receitas") + "</strong>.</p>");
@@ -4392,7 +3920,6 @@
           if (ignoradas) linhas.push('<p style="margin:0 0 8px;color:var(--ink-2)">' + ignoradas + (ignoradas === 1 ? " já existe" : " já existem") + " no painel (mesmo ID) e " + (ignoradas === 1 ? "será ignorada" : "serão ignoradas") + ", sem duplicar.</p>");
           if (invalidas) linhas.push('<p style="margin:0 0 8px;color:var(--ink-2)">' + invalidas + (invalidas === 1 ? " item inválido será pulado" : " itens inválidos serão pulados") + ".</p>");
           if (pagamentosNovos.length) linhas.push('<p style="margin:0 0 8px">' + pagamentosNovos.length + (pagamentosNovos.length === 1 ? " marcação de pago/recebido" : " marcações de pago/recebido") + " também " + (pagamentosNovos.length === 1 ? "será restaurada" : "serão restauradas") + ".</p>");
-          if (orcamentosNovos.length) linhas.push('<p style="margin:0 0 8px">' + orcamentosNovos.length + (orcamentosNovos.length === 1 ? " orçamento de categoria" : " orçamentos de categoria") + " também " + (orcamentosNovos.length === 1 ? "será restaurado" : "serão restaurados") + ".</p>");
           if (!temAlgo) linhas.push('<p style="margin:0 0 8px">Nada de novo para importar — tudo desse backup já está no painel.</p>');
 
           abrirModal(
@@ -4429,23 +3956,12 @@
                 }).catch(function () { falhas++; });
               });
             });
-            orcamentosNovos.forEach(function (o) {
-              cadeia = cadeia.then(function () {
-                return tentarEscrita({
-                  kind: "orcamentos.set",
-                  docId: o.chave,
-                  data: { categoria: o.categoria, teto: o.teto },
-                  tsFields: []
-                }).catch(function () { falhas++; });
-              });
-            });
             cadeia.then(function () {
               fecharModal();
               if (desbloqueado) render();
               var partesMsg = [];
               if (novas.length) partesMsg.push(novas.length + (novas.length === 1 ? " conta/receita importada" : " contas/receitas importadas"));
               if (pagamentosNovos.length) partesMsg.push(pagamentosNovos.length + (pagamentosNovos.length === 1 ? " marcação restaurada" : " marcações restauradas"));
-              if (orcamentosNovos.length) partesMsg.push(orcamentosNovos.length + (orcamentosNovos.length === 1 ? " orçamento restaurado" : " orçamentos restaurados"));
               var msg = "Backup importado: " + partesMsg.join(", ") + ".";
               if (ignoradas) msg += " " + ignoradas + (ignoradas === 1 ? " já existia" : " já existiam") + " e " + (ignoradas === 1 ? "foi ignorada" : "foram ignoradas") + ".";
               if (!navigator.onLine) msg += " Você está offline: tudo foi guardado neste aparelho e será enviado quando a internet voltar.";
