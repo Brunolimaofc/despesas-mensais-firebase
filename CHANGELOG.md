@@ -8,6 +8,10 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 43 — 05/12/2026 — regras publicadas no console 16:19 (sem commit no repo)
+- Solicitação: "Faça o que achar melhor" (travamento total do banco)
+- Acesso anônimo removido por completo: sem login não se lê nada, e o token anônimo não cria mais nada. Criado um usuário só para os trabalhos automáticos (automacao-financeiro@despesas-mensais-72c32.firebaseapp.com), com acesso limitado a ler contas e pagamentos e criar contas Pix e seus pagamentos — e só ele. Os dois automáticos (importação do Pix 20h e aviso das 8h) passaram a entrar com esse usuário. Testado após a trava com 11 verificações: leitura sem login negada, leitura e criação anônimas negadas, leitura do acesso negada ao automático, leitura de contas, criação de Pix e pagamento funcionando só para o automático, e criação de conta não-Pix, alteração e exclusão negadas para ele.
+
 ## Build 42 — 05/12/2026 — regras publicadas no console 15:32 (sem commit no repo)
 - Solicitação: "Sim, trava o banco agora"
 - Regras do Firestore travadas (publicadas no console 05/12/2026 15:32): sem login, nada é lido nem escrito; com login, só dono e membros aprovados escrevem (contas próprias ou compartilhadas, sem trocar o dono); o token anônimo só lê e só cria contas Pix e seus pagamentos (para a importação automática continuar funcionando). Os dois trabalhos automáticos foram adaptados para entrar com token anônimo (importação do Pix 20h e aviso das 8h). Testado após a trava: leitura sem login negada, alteração e exclusão anônimas negadas, criação de conta Pix e pagamento pelo token anônimo funcionando.
