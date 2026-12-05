@@ -1,8 +1,8 @@
-# Despesas Mensais Firebase
+# Financeiro
 
 Painel de despesas e receitas mensais, sincronizado em tempo real pelo Firebase. Funciona em qualquer navegador e pode ser instalado como aplicativo no celular (PWA).
 
-**Site no ar:** https://brunolimaofc.github.io/despesas-mensais-firebase/
+**Site no ar:** https://brunolimaofc.github.io/financeiro/
 
 ## O que faz
 

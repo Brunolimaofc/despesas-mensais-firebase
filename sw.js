@@ -1,11 +1,11 @@
 "use strict";
 
-/* Service worker do painel Despesas Mensais.
+/* Service worker do Financeiro.
    Guarda a casca do app (página, manifest e ícones) em cache para abrir
    rápido e funcionar offline. As chamadas ao Firebase/Firestore são de
    outra origem e passam direto, sem cache — os dados são sempre ao vivo. */
 
-var CACHE = "dmf-pwa-v2";
+var CACHE = "dmf-pwa-v4";
 var CORE = [
   "./index.html",
   "./manifest.webmanifest",

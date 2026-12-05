@@ -1,6 +1,6 @@
 {
   "background_color": "#0a1220",
-  "description": "Painel de despesas e receitas mensais sincronizado pelo Firebase.",
+  "description": "Painel financeiro de contas e receitas do mês, sincronizado pelo Firebase.",
   "display": "standalone",
   "icons": [
     {
@@ -23,9 +23,9 @@
     }
   ],
   "lang": "pt-BR",
-  "name": "Despesas Mensais",
+  "name": "Financeiro",
   "scope": "./",
-  "short_name": "Despesas",
+  "short_name": "Financeiro",
   "start_url": "./index.html",
   "theme_color": "#0d3a75"
 }

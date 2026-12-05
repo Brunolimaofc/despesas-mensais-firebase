@@ -8,6 +8,18 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 37 — 05/12/2026 — commit `TBD`
+- Solicitação: "Eu quero este ícone aqui" (carteira roxa com notas verdes)
+- Ícone do painel trocado pelo ícone da vitrine: carteira roxa com notas verdes sobre fundo escuro, na tela de login e em todos os ícones de instalação do app. Publicado junto com os Builds 35 e 36.
+
+## Build 36 — 05/12/2026 — commit `TBD`
+- Solicitação: botões "Nova receita" e "Nova conta" sempre perto do saldo previsto + painel adaptado à tela do computador
+- Botões movidos para logo abaixo do resumo mensal, no topo. No computador (a partir de 1024px), o painel alarga até 1200px e se organiza em duas colunas (resumo, botões e orçamento à esquerda; gráficos à direita). No celular continua em uma coluna só. Publicado junto com os Builds 35 e 37.
+
+## Build 35 — 05/12/2026 — commit `TBD`
+- Solicitação: renomear o repositório para "financeiro" e o nome do aplicativo também + ícone novo e personalizado
+- Repositório renomeado para `Brunolimaofc/financeiro` e aplicativo renomeado para "Financeiro" em todo lugar (título, PWA, login, notificações, PDF). Novo ícone criado (carteira azul com moeda dourada) e aplicado na instalação e na tela de login. O link antigo do painel parou de funcionar — o novo é https://brunolimaofc.github.io/financeiro/. Publicado junto com os Builds 36 e 37.
+
 ## Build 34 — 05/12/2026 — commit `3c4d05f2`
 - Solicitação: "Histórico de versões" no menu do painel
 - Item "Histórico de versões" no menu "..." abrindo este CHANGELOG no GitHub. Publicado junto com os Builds 27 a 33.
