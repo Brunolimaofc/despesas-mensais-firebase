@@ -14,42 +14,42 @@
     />
     <style>
       :root {
-        --bg: #f3f5f1;
+        --bg: #eef2f7;
         --surface: #ffffff;
-        --surface-2: #e9ede6;
-        --ink: #17211a;
-        --ink-2: #5c6c60;
-        --line: #dbe1d7;
-        --brand: #0c7a47;
-        --brand-strong: #095c36;
-        --brand-soft: #dff1e5;
+        --surface-2: #e2eaf3;
+        --ink: #101c2b;
+        --ink-2: #52667c;
+        --line: #d2dde9;
+        --brand: #0d3a75;
+        --brand-strong: #082a57;
+        --brand-soft: #d9e6f5;
         --on-brand: #ffffff;
         --danger: #b3372a;
         --danger-soft: #fae7e2;
         --warn: #8a5f0d;
         --warn-soft: #f8eed3;
-        --chip: #edf0ea;
-        --shadow: 0 10px 30px rgba(23, 33, 26, 0.1);
-        --focus: #0c7a47;
+        --chip: #e7edf4;
+        --shadow: 0 10px 30px rgba(13, 28, 48, 0.12);
+        --focus: #0d3a75;
       }
       [data-theme="dark"] {
-        --bg: #0e140f;
-        --surface: #17211a;
-        --surface-2: #1f2b21;
-        --ink: #e9f0ea;
-        --ink-2: #9db1a1;
-        --line: #2b3a2e;
-        --brand: #2cb673;
-        --brand-strong: #35cc82;
-        --brand-soft: #143325;
-        --on-brand: #08130c;
+        --bg: #0a1220;
+        --surface: #101c2e;
+        --surface-2: #17273d;
+        --ink: #e8eef7;
+        --ink-2: #93a7bf;
+        --line: #243650;
+        --brand: #4a90d9;
+        --brand-strong: #68a8e8;
+        --brand-soft: #122a47;
+        --on-brand: #071426;
         --danger: #e4705f;
         --danger-soft: #3a211c;
         --warn: #e3b64e;
         --warn-soft: #372d10;
-        --chip: #22301f;
+        --chip: #1a2c46;
         --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-        --focus: #2cb673;
+        --focus: #4a90d9;
       }
       * { box-sizing: border-box; }
       html { -webkit-text-size-adjust: 100%; }
@@ -307,7 +307,7 @@
       /* ---------- modal ---------- */
       .modal-overlay {
         position: fixed; inset: 0; z-index: 80;
-        background: rgba(10, 16, 11, 0.52);
+        background: rgba(6, 13, 24, 0.52);
         display: none; align-items: flex-end; justify-content: center;
         padding: 0;
       }
@@ -474,7 +474,6 @@ service cloud.firestore {
             <p class="lock-sub" id="lock-error-text">Confira se o Firestore Database foi criado no projeto e se a configuração está correta.</p>
             <div class="btn-row" style="justify-content:center">
               <button class="btn btn-primary" type="button" id="btn-retry">Tentar de novo</button>
-              <button class="btn btn-ghost" type="button" id="btn-lock-edit-config">Editar configuração</button>
             </div>
           </div>
           <form id="form-lock" hidden novalidate>
@@ -490,9 +489,6 @@ service cloud.firestore {
             </div>
             <p class="form-error" id="lock-form-error"></p>
             <button class="btn btn-primary" type="submit" id="lock-submit">Entrar</button>
-            <div class="lock-alt">
-              <button class="linkbtn" type="button" id="btn-lock-config">Configuração do Firebase</button>
-            </div>
           </form>
         </div>
       </div>
@@ -857,8 +853,6 @@ service cloud.firestore {
         }
       });
       $("btn-retry").addEventListener("click", function () { location.reload(); });
-      $("btn-lock-edit-config").addEventListener("click", abrirConfig);
-      $("btn-lock-config").addEventListener("click", abrirConfig);
 
       function abrirConfig() {
         var cfg = lerConfigSalva();
