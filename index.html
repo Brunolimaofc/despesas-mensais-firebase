@@ -517,29 +517,6 @@
       }
       .alert-pay:hover { background: var(--brand-strong); }
       .alerts-hint { font-size: 13px; color: var(--ink-2); margin: 2px 0 10px; }
-      /* ---------- push pelo navegador ---------- */
-      .push-panel {
-        background: var(--surface);
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        padding: 16px 18px;
-        margin-bottom: 16px;
-      }
-      .push-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
-      .push-head .push-ico {
-        width: 34px; height: 34px; flex: none;
-        border-radius: 999px;
-        background: var(--brand-soft); color: var(--brand);
-        display: flex; align-items: center; justify-content: center;
-      }
-      .push-head .push-ico svg { width: 18px; height: 18px; }
-      .push-head h2 { font-size: 15.5px; font-weight: 700; line-height: 1.25; }
-      .push-head h2 span { display: block; font-family: "Public Sans", sans-serif; font-size: 13px; font-weight: 500; color: var(--ink-2); margin-top: 2px; line-height: 1.4; }
-      .push-steps { margin: 8px 0 12px; padding-left: 20px; color: var(--ink-2); font-size: 14px; line-height: 1.55; }
-      .push-steps li { margin: 3px 0; }
-      .push-steps a { color: var(--brand); font-weight: 700; text-decoration: none; }
-      .push-steps a:hover { text-decoration: underline; }
-      .push-steps strong { color: var(--ink); }
       .chip-soon { background: var(--warn-soft); color: var(--warn); }
       .bill.is-due-soon { border-color: var(--warn); }
 
@@ -1025,20 +1002,6 @@
             <ul class="alert-list" id="alerts-proximas"></ul>
           </div>
           <p class="alerts-hint" id="alerts-hint" hidden></p>
-        </div>
-
-        <div class="push-panel" id="push-panel">
-          <div class="push-head">
-            <div class="push-ico">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-            </div>
-            <h2>Notificações do navegador<span>Deixe este aparelho inscrito para receber os avisos das contas pelo navegador. Não precisa instalar nenhum aplicativo.</span></h2>
-          </div>
-          <ol class="push-steps">
-            <li>Ao abrir o painel, o navegador mostra um aviso no topo da tela perguntando se você quer receber os avisos das contas — toque em <strong>Permitir</strong>.</li>
-            <li>Se você fechou o aviso sem responder, permita as notificações deste site nas configurações do navegador.</li>
-            <li>Pronto — este aparelho fica inscrito nos avisos das contas pelo navegador.</li>
-          </ol>
         </div>
 
         <div class="owner-tabs" role="tablist" aria-label="Filtrar contas por dono">
