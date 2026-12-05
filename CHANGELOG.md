@@ -8,6 +8,15 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 50 — 05/12/2026 — lista de usuários permitidos — commit `821a2a9c` (junto com o Build 49)
+- Solicitação: "Adiciona também a lista de usuários permitidos para que eu tenha acesso eu como principal."
+- Nova seção "Usuários permitidos" no menu "...", visível só para o dono, logo abaixo de "Pedidos de acesso": mostra o dono (nome e e-mail) com o selo "Principal" e sem botão de remover, e cada membro liberado com nome, e-mail e botão "Remover". Remover um membro apaga a chave dele do mapa de membros em meta/acesso; se a pessoa entrar de novo, volta para a tela "Aguardando liberação" e gera um novo pedido de acesso. Sem membros, a lista mostra só o dono. A liberação de um pedido também atualiza a lista na hora.
+
+## Build 49 — 05/12/2026 — membros guardados como mapa: conta compartilhada não chegava — commit `821a2a9c` (junto com o Build 50)
+- Solicitação: "As contas compartilhadas não estão aparecendo no outro dispositivo, verifique."
+- Causa encontrada: a Anne já estava aprovada como membro, mas os membros estavam guardados em meta/acesso como uma lista de mapas e a regra do banco só reconhece membro quando membros é um mapa (membros.get(uid) — uma lista de mapas nunca bate com o uid). Por isso tudo que ela tentava salvar era negado e ficava preso como pendente no celular dela; nenhuma conta dela tinha chegado ao banco (verificado: 21 contas, 0 compartilhadas, 0 com o uid dela).
+- Corrigido o painel: membros agora é guardado e lido como mapa com a chave sendo o uid de cada membro; lerAcesso normaliza a forma antiga em lista para mapa, membrosDoPainel lê os valores do mapa sem duplicar, o botão Liberar grava a pessoa aprovada no mapa, e a criação inicial do documento de acesso e a atualização de membro em garantirAcesso também usam o mapa. A regra do banco não precisou mudar — ela já aceitava o formato de mapa. A migração do cadastro da Anne (de lista para mapa) foi feita direto no console.
+
 ## Build 48 — 05/12/2026 — removidos os gráficos e o orçamento por categoria — commit `65176acd`
 - Solicitações: "hemovir o gráfico de evolução de saldo e despesa" e "Remova orçamento por categoria"
 - Removida a seção "Gráficos" inteira: o gráfico de evolução do saldo e o gráfico de despesas por categoria saíram do painel, junto com o desenho em SVG. Removida também a seção "Orçamento por categoria" (tetos por categoria, botão "Definir teto" e o formulário de teto), com a escuta da coleção de orçamentos e a parte de orçamentos na fila offline e no backup JSON — exportar e importar backup continuam funcionando para contas e marcações. O resumo do ano foi mantido, assim como o resumo do mês com os filtros clicáveis, os avisos, as contas e as receitas; o layout de computador foi reajustado sem as duas seções.
