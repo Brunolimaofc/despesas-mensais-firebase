@@ -183,47 +183,6 @@
       .iconbtn:hover { color: var(--ink); border-color: var(--ink-2); }
       .iconbtn svg { width: 19px; height: 19px; }
 
-      /* ---------- config view ---------- */
-      .config-wrap { max-width: 1080px; margin: 0 auto; padding: 28px 18px 64px; }
-      .config-head { max-width: 640px; margin-bottom: 26px; }
-      .config-head h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; }
-      .config-head p { color: var(--ink-2); margin: 8px 0 0; }
-      .config-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: start; }
-      @media (max-width: 820px) { .config-grid { grid-template-columns: minmax(0, 1fr); } }
-      .card {
-        background: var(--surface);
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        padding: 22px;
-        min-width: 0;
-      }
-      .steps li { min-width: 0; }
-      .steps p { overflow-wrap: break-word; }
-      .card h2 { font-size: 18px; font-weight: 700; margin-bottom: 14px; }
-      .steps { margin: 0; padding-left: 22px; display: grid; gap: 12px; color: var(--ink); }
-      .steps li::marker { font-weight: 700; color: var(--brand); }
-      .steps p { margin: 0; }
-      .steps .sub { color: var(--ink-2); font-size: 14px; margin-top: 3px; }
-      .steps code, .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.92em; }
-      .rules-box {
-        background: var(--surface-2);
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        padding: 12px 14px;
-        margin-top: 10px;
-        overflow-x: auto;
-      }
-      .rules-box pre { margin: 0; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
-      .note-warn {
-        margin-top: 14px;
-        background: var(--warn-soft);
-        color: var(--warn);
-        border-radius: 10px;
-        padding: 12px 14px;
-        font-size: 14px;
-      }
-      [data-theme="dark"] .note-warn { color: var(--warn); }
-
       .field { display: grid; gap: 6px; margin-bottom: 14px; }
       .field label { font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
       .field input, .field textarea, .field select {
@@ -638,99 +597,6 @@
     </style>
   </head>
   <body>
-    <!-- ============ CONFIG VIEW ============ -->
-    <section id="view-config" class="view">
-      <div class="config-wrap">
-        <div class="config-head">
-          <h1>Configuração do Firebase</h1>
-          <p>As contas e os pagamentos ficam no Firestore do seu projeto Firebase. Cole a configuração do projeto para conectar — ela fica salva neste navegador, e em cada navegador novo basta colar a mesma configuração uma vez.</p>
-        </div>
-        <div class="config-grid">
-          <div class="card">
-            <h2>Como criar o projeto no Firebase</h2>
-            <ol class="steps">
-              <li>
-                <p>Entre em <strong>console.firebase.google.com</strong> com sua conta Google e clique em <strong>“Criar um projeto”</strong> (ou “Adicionar projeto”).</p>
-              </li>
-              <li>
-                <p>Dê um nome ao projeto (por exemplo, <strong>despesas-mensais</strong>), aceite os termos e continue. Pode desativar o Google Analytics.</p>
-              </li>
-              <li>
-                <p>No menu da esquerda, abra <strong>Criação (Build) → Firestore Database</strong> e clique em <strong>“Criar banco de dados”</strong>. Escolha <strong>“Iniciar no modo de teste”</strong> e confirme.</p>
-              </li>
-              <li>
-                <p>Ainda no Firestore, abra a aba <strong>Regras</strong>, apague o conteúdo e cole as regras abaixo. Sem isso, o modo de teste bloqueia o acesso depois de 30 dias.</p>
-                <div class="rules-box"><pre id="rules-text">rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if true;
-    }
-  }
-}</pre></div>
-                <div class="btn-row">
-                  <button class="btn btn-ghost btn-small" type="button" id="btn-copy-rules">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                    Copiar regras
-                  </button>
-                </div>
-                <div class="note-warn">Com essas regras, quem tiver a configuração do projeto consegue ler e escrever na base. A senha do painel é uma trava simples contra abertura casual — não compartilhe a configuração com quem não deve ver suas contas.</div>
-              </li>
-              <li>
-                <p>Volte à <strong>página inicial do projeto</strong> e clique no ícone <strong>&lt;/&gt; (Web)</strong> para registrar um app web. Dê um apelido qualquer e clique em <strong>“Registrar app”</strong>.</p>
-              </li>
-              <li>
-                <p>O console mostra um objeto chamado <span class="mono">firebaseConfig</span>. Copie tudo e cole no formulário ao lado — ou preencha os campos um a um.</p>
-              </li>
-            </ol>
-          </div>
-
-          <div class="card">
-            <h2>Configuração do projeto</h2>
-            <form id="form-config" novalidate>
-              <div class="field">
-                <label for="cfg-paste">Colar o firebaseConfig inteiro (mais rápido)</label>
-                <textarea id="cfg-paste" rows="5" placeholder='const firebaseConfig = {&#10;  apiKey: "...",&#10;  authDomain: "...",&#10;  ...&#10;};' spellcheck="false"></textarea>
-                <div class="btn-row" style="margin-top:2px">
-                  <button class="btn btn-ghost btn-small" type="button" id="btn-parse">Preencher campos a partir do texto</button>
-                </div>
-              </div>
-              <div class="field">
-                <label for="cfg-apiKey">apiKey</label>
-                <input id="cfg-apiKey" type="text" autocomplete="off" spellcheck="false" />
-              </div>
-              <div class="field">
-                <label for="cfg-authDomain">authDomain</label>
-                <input id="cfg-authDomain" type="text" autocomplete="off" spellcheck="false" placeholder="seu-projeto.firebaseapp.com" />
-              </div>
-              <div class="field">
-                <label for="cfg-projectId">projectId</label>
-                <input id="cfg-projectId" type="text" autocomplete="off" spellcheck="false" placeholder="seu-projeto" />
-              </div>
-              <div class="field">
-                <label for="cfg-storageBucket">storageBucket</label>
-                <input id="cfg-storageBucket" type="text" autocomplete="off" spellcheck="false" placeholder="seu-projeto.appspot.com" />
-              </div>
-              <div class="field">
-                <label for="cfg-messagingSenderId">messagingSenderId</label>
-                <input id="cfg-messagingSenderId" type="text" autocomplete="off" spellcheck="false" />
-              </div>
-              <div class="field">
-                <label for="cfg-appId">appId</label>
-                <input id="cfg-appId" type="text" autocomplete="off" spellcheck="false" />
-              </div>
-              <p class="form-error" id="config-error"></p>
-              <div class="btn-row">
-                <button class="btn btn-primary" type="submit">Salvar e conectar</button>
-                <button class="btn btn-ghost" type="button" id="btn-config-back" hidden>Voltar ao painel</button>
-                <button class="btn btn-ghost" type="button" id="btn-config-remove" hidden>Remover configuração</button>
-              </div>
-            </form>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- ============ LOCK VIEW ============ -->
     <section id="view-lock" class="view">
       <div class="lock-wrap">
@@ -744,7 +610,7 @@ service cloud.firestore {
           </div>
           <div id="lock-error" hidden>
             <h1>Não foi possível conectar</h1>
-            <p class="lock-sub" id="lock-error-text">Confira se o Firestore Database foi criado no projeto e se a configuração está correta.</p>
+            <p class="lock-sub" id="lock-error-text">Confira sua conexão com a internet e tente de novo.</p>
             <div class="btn-row" style="justify-content:center">
               <button class="btn btn-primary" type="button" id="btn-retry">Tentar de novo</button>
             </div>
@@ -815,10 +681,6 @@ service cloud.firestore {
                   <span class="menu-accent-name" id="accent-name">Azul</span>
                 </div>
                 <div class="menu-sep" role="separator"></div>
-                <button class="menu-item" id="btn-app-config" type="button" role="menuitem">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                  <span>Configuração do Firebase</span>
-                </button>
                 <button class="menu-item" id="btn-lock-now" type="button" role="menuitem">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                   <span>Bloquear o painel</span>
@@ -1034,7 +896,6 @@ service cloud.firestore {
       document.addEventListener("keydown", function (ev) {
         if (ev.key === "Escape") fecharMenu();
       });
-      document.getElementById("btn-app-config").addEventListener("click", fecharMenu);
       document.getElementById("btn-lock-now").addEventListener("click", fecharMenu);
 
       /* ================= helpers ================= */
@@ -1088,7 +949,7 @@ service cloud.firestore {
 
       /* ================= views ================= */
       function mostrarView(nome) {
-        ["config", "lock", "app"].forEach(function (v) {
+        ["lock", "app"].forEach(function (v) {
           $("view-" + v).classList.toggle("active", v === nome);
         });
         window.scrollTo(0, 0);
@@ -1096,7 +957,6 @@ service cloud.firestore {
 
       /* ================= firebase config ================= */
       var CFG_KEY = "dmf.firebaseConfig";
-      var CFG_FIELDS = ["apiKey", "authDomain", "projectId", "storageBucket", "messagingSenderId", "appId"];
       var DEFAULT_FIREBASE_CONFIG = {
         apiKey: "AIzaSyBkzm9jXvzhYNEP5geDrgPqrAtRGEsWqIc",
         authDomain: "despesas-mensais-72c32.firebaseapp.com",
@@ -1117,52 +977,6 @@ service cloud.firestore {
       function lerConfigSalva() {
         return lerConfigGuardada() || DEFAULT_FIREBASE_CONFIG;
       }
-      function preencherFormConfig(cfg) {
-        CFG_FIELDS.forEach(function (k) { $("cfg-" + k).value = cfg && cfg[k] ? cfg[k] : ""; });
-      }
-      function extrairConfigDoTexto(texto) {
-        var cfg = {};
-        CFG_FIELDS.forEach(function (k) {
-          var m = String(texto).match(new RegExp(k + "\\s*:\\s*[\"']([^\"']+)[\"']"));
-          if (m) cfg[k] = m[1];
-        });
-        return cfg;
-      }
-      $("btn-parse").addEventListener("click", function () {
-        var cfg = extrairConfigDoTexto($("cfg-paste").value);
-        var achou = CFG_FIELDS.some(function (k) { return cfg[k]; });
-        if (!achou) { toast("Não encontrei os campos no texto colado."); return; }
-        preencherFormConfig(cfg);
-        toast("Campos preenchidos a partir do texto.");
-      });
-      $("btn-copy-rules").addEventListener("click", function () {
-        var texto = $("rules-text").textContent;
-        function ok() { toast("Regras copiadas."); }
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(texto).then(ok, function () { toast("Não foi possível copiar automaticamente."); });
-        } else { toast("Copie o texto das regras manualmente."); }
-      });
-      $("form-config").addEventListener("submit", function (ev) {
-        ev.preventDefault();
-        var cfg = {};
-        CFG_FIELDS.forEach(function (k) { cfg[k] = $("cfg-" + k).value.trim(); });
-        var erro = $("config-error");
-        if (!cfg.apiKey || !cfg.projectId) {
-          erro.textContent = "Preencha pelo menos o apiKey e o projectId (estão no firebaseConfig do console).";
-          erro.classList.add("show");
-          return;
-        }
-        erro.classList.remove("show");
-        try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
-        location.reload();
-      });
-      $("btn-config-remove").addEventListener("click", function () {
-        try { localStorage.removeItem(CFG_KEY); } catch (e) {}
-        location.reload();
-      });
-      $("btn-config-back").addEventListener("click", function () {
-        mostrarView(desbloqueado ? "app" : "lock");
-      });
 
       /* ================= state ================= */
       var db = null;
@@ -1268,13 +1082,6 @@ service cloud.firestore {
       });
       $("btn-retry").addEventListener("click", function () { location.reload(); });
 
-      function abrirConfig() {
-        var cfg = lerConfigSalva();
-        preencherFormConfig(cfg);
-        $("btn-config-back").hidden = !cfg;
-        $("btn-config-remove").hidden = !lerConfigGuardada();
-        mostrarView("config");
-      }
 
       function desbloquear() {
         desbloqueado = true;
@@ -1290,7 +1097,6 @@ service cloud.firestore {
         prepararFormSenha();
         mostrarView("lock");
       });
-      $("btn-app-config").addEventListener("click", abrirConfig);
 
       /* ================= firestore ================= */
       function iniciarOuvintes() {
@@ -2132,8 +1938,8 @@ service cloud.firestore {
       (function boot() {
         var cfg = lerConfigSalva();
         if (!cfg) {
-          preencherFormConfig(null);
-          mostrarView("config");
+          mostrarView("lock");
+          mostrarLockEstado("error");
           return;
         }
         mostrarView("lock");
@@ -2147,7 +1953,7 @@ service cloud.firestore {
           firebase.initializeApp(cfg);
           db = firebase.firestore();
         } catch (e) {
-          $("lock-error-text").textContent = "A configuração do Firebase parece inválida: " + e.message;
+          $("lock-error-text").textContent = "Não foi possível conectar ao banco de dados: " + e.message;
           mostrarLockEstado("error");
           return;
         }
@@ -2161,7 +1967,7 @@ service cloud.firestore {
           }
           prepararFormSenha();
         }).catch(function (e) {
-          $("lock-error-text").textContent = "Não foi possível falar com o Firestore (" + (e.code || e.message) + "). Confira se o Firestore Database foi criado no projeto, se as regras foram publicadas e se a configuração colada é a deste projeto.";
+          $("lock-error-text").textContent = "Não foi possível falar com o Firestore (" + (e.code || e.message) + "). Confira sua conexão e tente de novo.";
           mostrarLockEstado("error");
         });
       })();
