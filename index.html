@@ -384,7 +384,18 @@
 
       /* ---------- app view ---------- */
       .app-wrap { max-width: 880px; margin: 0 auto; padding: 20px 16px 80px; }
-      .appbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+      /* Barra superior sempre visível: fixa no topo ao rolar (sticky) e com o
+         conteúdo abaixo da área segura do aparelho — no app instalado a tela
+         começa sob a barra de status/ilha do celular (viewport-fit=cover +
+         status translúcida), então sem o env(safe-area-inset-top) o ponto de
+         conexão, o sino e o menu ficavam escondidos atrás do relógio/ilha. */
+      .appbar {
+        position: sticky; top: 0; z-index: 60;
+        display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+        margin: -20px -16px 8px;
+        padding: calc(20px + env(safe-area-inset-top, 0px)) 16px 10px;
+        background: var(--bg);
+      }
       .monthnav { display: flex; align-items: center; gap: 6px; }
       .monthnav h1 { font-size: 25px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
       .monthnav .iconbtn { border: none; background: transparent; box-shadow: none; width: 38px; height: 38px; }
@@ -508,6 +519,7 @@
         border-radius: 14px;
         padding: 16px 18px 8px;
         margin-bottom: 16px;
+        scroll-margin-top: calc(88px + env(safe-area-inset-top, 0px));
       }
       .alerts-panel.has-overdue { border-color: var(--danger); }
       .alerts-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
