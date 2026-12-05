@@ -8,6 +8,10 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 41 — 05/12/2026 — commit `45b66f4b`
+- Solicitação: "se alguém entrar, eu na minha conta libero acesso"
+- Acesso por aprovação do dono: sem convite prévio e sem liberação automática. A primeira conta que entra vira a dona; qualquer outra conta cai na tela "Aguardando liberação" e o pedido (nome e e-mail) fica registrado. No menu "..." da conta do dono aparece "Pedidos de acesso", com Liberar e Negar; quem é liberado entra como membro e, se estiver esperando, a tela entra sozinha.
+
 ## Build 40 — 05/12/2026 — commit `e4910238`
 - Solicitação: login com Google e compartilhamento de contas com outra pessoa
 - Login passou a ser com a conta Google (Firebase Auth, provedores Google e Anônimo ativos no projeto); a senha antiga do painel saiu. A primeira conta que entra vira a dona do painel. Abas "Bruno" e "Poliane" viraram "Geral" (só as contas de quem está logado) e "Compartilhadas" (contas marcadas como compartilhadas, com selo do nome). Interruptor "Compartilhar com a outra pessoa" no formulário de conta própria; convite por e-mail no menu "..." (só o dono). Contas antigas mantidas: sem dono = do dono do painel; as da Poliane passam a ser dela quando ela entrar.
