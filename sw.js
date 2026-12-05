@@ -5,7 +5,7 @@
    rápido e funcionar offline. As chamadas ao Firebase/Firestore são de
    outra origem e passam direto, sem cache — os dados são sempre ao vivo. */
 
-var CACHE = "dmf-pwa-v1";
+var CACHE = "dmf-pwa-v2";
 var CORE = [
   "./index.html",
   "./manifest.webmanifest",

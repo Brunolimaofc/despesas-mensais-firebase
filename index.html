@@ -248,6 +248,74 @@
       .overdue-banner.show { display: flex; }
       .overdue-banner svg { width: 20px; height: 20px; flex: none; }
 
+      /* ---------- notificações de vencimento ---------- */
+      .notif-wrap { position: relative; flex: none; }
+      #notif-badge {
+        position: absolute; top: -4px; right: -4px;
+        min-width: 20px; height: 20px;
+        padding: 0 5px;
+        border-radius: 999px;
+        background: var(--danger); color: #fff;
+        font-size: 11.5px; font-weight: 700; line-height: 20px; text-align: center;
+        border: 2px solid var(--bg);
+        display: none;
+      }
+      #notif-badge.show { display: block; }
+      #notif-badge.warn-only { background: var(--warn); }
+      .alerts-panel {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 16px 18px 8px;
+        margin-bottom: 16px;
+      }
+      .alerts-panel.has-overdue { border-color: var(--danger); }
+      .alerts-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+      .alerts-head .alerts-ico {
+        width: 34px; height: 34px; flex: none;
+        border-radius: 999px;
+        background: var(--warn-soft); color: var(--warn);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .alerts-panel.has-overdue .alerts-ico { background: var(--danger-soft); color: var(--danger); }
+      .alerts-head .alerts-ico svg { width: 18px; height: 18px; }
+      .alerts-head h2 { font-size: 16.5px; font-weight: 700; flex: 1; min-width: 140px; }
+      .alerts-head h2 span { display: block; font-family: "Public Sans", sans-serif; font-size: 13px; font-weight: 500; color: var(--ink-2); margin-top: 1px; }
+      #btn-notif-perm { flex: none; }
+      .alerts-group { margin-top: 10px; }
+      .alerts-group > h3 {
+        font-size: 12.5px; font-weight: 700;
+        letter-spacing: 0.05em; text-transform: uppercase;
+        margin: 0 0 8px;
+      }
+      .alerts-group.g-overdue > h3 { color: var(--danger); }
+      .alerts-group.g-soon > h3 { color: var(--warn); }
+      .alert-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
+      .alert-row {
+        display: flex; align-items: center; gap: 10px;
+        background: var(--surface-2);
+        border-radius: 10px;
+        padding: 9px 12px;
+      }
+      .alert-main { flex: 1; min-width: 0; }
+      .alert-name { font-weight: 700; font-size: 14.5px; overflow-wrap: anywhere; }
+      .alert-when { font-size: 13px; color: var(--ink-2); }
+      .alert-row.is-overdue .alert-when { color: var(--danger); font-weight: 600; }
+      .alert-row.is-today .alert-when { color: var(--warn); font-weight: 700; }
+      .alert-amount { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 600; font-size: 14.5px; white-space: nowrap; }
+      .alert-pay {
+        flex: none;
+        min-height: 36px;
+        padding: 6px 12px;
+        border: none; border-radius: 8px;
+        background: var(--brand); color: var(--on-brand);
+        font-weight: 600; font-size: 13.5px;
+      }
+      .alert-pay:hover { background: var(--brand-strong); }
+      .alerts-hint { font-size: 13px; color: var(--ink-2); margin: 2px 0 10px; }
+      .chip-soon { background: var(--warn-soft); color: var(--warn); }
+      .bill.is-due-soon { border-color: var(--warn); }
+
       .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
       .toolbar .count { color: var(--ink-2); font-size: 14.5px; font-weight: 600; }
 
@@ -646,6 +714,12 @@ service cloud.firestore {
           </div>
           <div class="appbar-actions">
             <span id="conn-dot" title="Estado da conexão com o Firestore"></span>
+            <span class="notif-wrap">
+              <button class="iconbtn" id="btn-notif" type="button" aria-label="Ver avisos de vencimento" title="Avisos de vencimento">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+              </button>
+              <span id="notif-badge" aria-hidden="true"></span>
+            </span>
             <button class="iconbtn" id="btn-app-config" type="button" aria-label="Configuração do Firebase" title="Configuração do Firebase">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             </button>
@@ -686,9 +760,23 @@ service cloud.firestore {
           <p id="progress-text">Nenhuma conta neste mês.</p>
         </div>
 
-        <div class="overdue-banner" id="overdue-banner" role="alert">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
-          <span id="overdue-text"></span>
+        <div class="alerts-panel" id="alerts-panel" hidden>
+          <div class="alerts-head">
+            <div class="alerts-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            </div>
+            <h2>Avisos de vencimento<span id="alerts-sub"></span></h2>
+            <button class="btn btn-ghost btn-small" id="btn-notif-perm" type="button" hidden>Ativar notificações no aparelho</button>
+          </div>
+          <div class="alerts-group g-overdue" id="alerts-vencidas-wrap" hidden>
+            <h3>Vencidas e não pagas</h3>
+            <ul class="alert-list" id="alerts-vencidas"></ul>
+          </div>
+          <div class="alerts-group g-soon" id="alerts-proximas-wrap" hidden>
+            <h3>Vence hoje ou nos próximos 5 dias</h3>
+            <ul class="alert-list" id="alerts-proximas"></ul>
+          </div>
+          <p class="alerts-hint" id="alerts-hint" hidden></p>
         </div>
 
         <div class="toolbar">
@@ -1097,9 +1185,12 @@ service cloud.firestore {
             oc.receita = c.natureza === "receita";
             oc.vencimento = new Date(Number(p[0]), Number(p[1]) - 1, dia);
             oc.pago = !!pagamentos[c.id + "|" + mes];
+            oc.mes = mes;
             var hoje = new Date();
             hoje.setHours(0, 0, 0, 0);
+            oc.diasAte = Math.round((oc.vencimento - hoje) / 86400000);
             oc.atrasada = !oc.receita && !oc.pago && oc.vencimento < hoje;
+            oc.proxima = !oc.receita && !oc.pago && oc.diasAte >= 0 && oc.diasAte <= 5;
             lista.push(oc);
           }
         });
@@ -1124,7 +1215,10 @@ service cloud.firestore {
             ? '<span class="chip chip-receita">Recebida</span>'
             : '<span class="chip">A receber</span>';
         } else {
-          if (oc.atrasada) chips += '<span class="chip chip-late">Atrasada</span>';
+          if (oc.atrasada) chips += '<span class="chip chip-late">' + (oc.diasAte <= -1 ? "Atrasada há " + (-oc.diasAte) + (oc.diasAte === -1 ? " dia" : " dias") : "Atrasada") + "</span>";
+          else if (!oc.pago && oc.diasAte === 0) chips += '<span class="chip chip-soon">Vence hoje</span>';
+          else if (!oc.pago && oc.diasAte === 1) chips += '<span class="chip chip-soon">Vence amanhã</span>';
+          else if (!oc.pago && oc.diasAte > 1 && oc.diasAte <= 5) chips += '<span class="chip chip-soon">Vence em ' + oc.diasAte + " dias</span>";
           if (oc.pago) chips += '<span class="chip">Paga</span>';
         }
         var meta = [];
@@ -1135,7 +1229,7 @@ service cloud.firestore {
         var rotuloToggle = oc.receita
           ? (oc.pago ? "Desmarcar como recebida" : "Marcar como recebida")
           : (oc.pago ? "Desmarcar como paga" : "Marcar como paga");
-        return '<li class="bill' + (oc.pago ? " is-paid" : "") + (oc.atrasada ? " is-overdue" : "") + (oc.receita ? " is-receita" : "") + '" data-id="' + esc(c.id) + '">'
+        return '<li class="bill' + (oc.pago ? " is-paid" : "") + (oc.atrasada ? " is-overdue" : "") + (oc.proxima ? " is-due-soon" : "") + (oc.receita ? " is-receita" : "") + '" data-id="' + esc(c.id) + '">'
           + '<button type="button" class="paytoggle" data-act="toggle" aria-label="' + rotuloToggle + '" title="' + rotuloToggle + '">' + ICON_CHECK + "</button>"
           + '<div class="bill-main"><div class="bill-top"><span class="bill-name">' + esc(c.nome) + "</span>" + chips + "</div>"
           + '<div class="bill-meta">' + meta.join(" • ") + "</div>"
@@ -1183,15 +1277,7 @@ service cloud.firestore {
         $("progress-text").textContent = lista.length === 0
           ? "Nenhuma conta nem receita neste mês."
           : partes.join(" • ") + " neste mês.";
-        var banner = $("overdue-banner");
-        if (atrasadas > 0) {
-          $("overdue-text").textContent = atrasadas === 1
-            ? "1 conta atrasada neste mês."
-            : atrasadas + " contas atrasadas neste mês.";
-          banner.classList.add("show");
-        } else {
-          banner.classList.remove("show");
-        }
+        atualizarAlertas();
         var contagem = [];
         if (despesas.length) contagem.push(despesas.length === 1 ? "1 conta" : despesas.length + " contas");
         if (receitas.length) contagem.push(receitas.length === 1 ? "1 receita" : receitas.length + " receitas");
@@ -1202,6 +1288,143 @@ service cloud.firestore {
         $("receita-list").innerHTML = receitas.map(itemHtml).join("");
         $("bill-list").innerHTML = despesas.map(itemHtml).join("");
       }
+
+      /* ================= notificações de vencimento ================= */
+      var notificacaoAparelhoEnviada = false;
+      var fmtDiaMes = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short" });
+
+      function coletarAlertas() {
+        var mesRef = mesAtualStr();
+        var vencidas = [], proximas = [];
+        [somarMeses(mesRef, -1), mesRef].forEach(function (m) {
+          ocorrenciasDoMes(m).forEach(function (oc) {
+            if (!oc.atrasada) return;
+            var criado = oc.conta.criadoEm;
+            if (criado && typeof criado.toDate === "function" && mesDe(criado.toDate()) > m) return;
+            vencidas.push(oc);
+          });
+        });
+        [mesRef, somarMeses(mesRef, 1)].forEach(function (m) {
+          ocorrenciasDoMes(m).forEach(function (oc) {
+            if (oc.proxima) proximas.push(oc);
+          });
+        });
+        vencidas.sort(function (a, b) { return a.diasAte - b.diasAte; });
+        proximas.sort(function (a, b) { return a.diasAte - b.diasAte || String(a.conta.nome || "").localeCompare(String(b.conta.nome || "")); });
+        return { vencidas: vencidas, proximas: proximas };
+      }
+
+      function textoQuandoAlerta(oc) {
+        var data = fmtDiaMes.format(oc.vencimento).replace(".", "");
+        if (oc.atrasada) {
+          var n = -oc.diasAte;
+          return "Venceu em " + data + " • há " + n + (n === 1 ? " dia" : " dias");
+        }
+        if (oc.diasAte === 0) return "Vence hoje • " + data;
+        if (oc.diasAte === 1) return "Vence amanhã • " + data;
+        return "Vence em " + oc.diasAte + " dias • " + data;
+      }
+
+      function linhaAlertaHtml(oc) {
+        var c = oc.conta;
+        var nome = esc(c.nome) + (oc.parcela ? " (parcela " + oc.parcela + "/" + Number(c.parcelasTotal) + ")" : "");
+        return '<li class="alert-row' + (oc.atrasada ? " is-overdue" : "") + (oc.diasAte === 0 && !oc.atrasada ? " is-today" : "") + '">'
+          + '<div class="alert-main"><div class="alert-name">' + nome + '</div>'
+          + '<div class="alert-when">' + esc(textoQuandoAlerta(oc)) + "</div></div>"
+          + '<span class="alert-amount">' + fmtBRL.format(Number(c.valor) || 0) + "</span>"
+          + '<button type="button" class="alert-pay" data-alert-pay="' + esc(c.id) + '" data-mes="' + esc(oc.mes) + '">Marcar paga</button>'
+          + "</li>";
+      }
+
+      function atualizarAlertas() {
+        var alertas = coletarAlertas();
+        var total = alertas.vencidas.length + alertas.proximas.length;
+        var badge = $("notif-badge");
+        badge.textContent = total > 99 ? "99+" : String(total);
+        badge.classList.toggle("show", total > 0);
+        badge.classList.toggle("warn-only", total > 0 && alertas.vencidas.length === 0);
+        $("btn-notif").setAttribute("aria-label", total > 0
+          ? "Ver avisos de vencimento: " + total + (total === 1 ? " aviso" : " avisos")
+          : "Avisos de vencimento: nenhum no momento");
+        var panel = $("alerts-panel");
+        panel.hidden = total === 0;
+        if (total === 0) return;
+        panel.classList.toggle("has-overdue", alertas.vencidas.length > 0);
+        var partes = [];
+        if (alertas.vencidas.length) partes.push(alertas.vencidas.length === 1 ? "1 conta vencida" : alertas.vencidas.length + " contas vencidas");
+        if (alertas.proximas.length) partes.push(alertas.proximas.length === 1 ? "1 vence nos próximos dias" : alertas.proximas.length + " vencem nos próximos dias");
+        $("alerts-sub").textContent = partes.join(" • ");
+        $("alerts-vencidas-wrap").hidden = alertas.vencidas.length === 0;
+        $("alerts-proximas-wrap").hidden = alertas.proximas.length === 0;
+        $("alerts-vencidas").innerHTML = alertas.vencidas.map(linhaAlertaHtml).join("");
+        $("alerts-proximas").innerHTML = alertas.proximas.map(linhaAlertaHtml).join("");
+        atualizarBotaoNotifPerm();
+        notificarNoAparelho(alertas);
+      }
+
+      function atualizarBotaoNotifPerm() {
+        var btn = $("btn-notif-perm");
+        var hint = $("alerts-hint");
+        if (!("Notification" in window)) { btn.hidden = true; hint.hidden = true; return; }
+        if (Notification.permission === "granted") {
+          btn.hidden = true;
+          hint.hidden = true;
+        } else if (Notification.permission === "denied") {
+          btn.hidden = true;
+          hint.hidden = false;
+          hint.textContent = "As notificações do aparelho estão bloqueadas nas configurações do navegador — os avisos continuam aparecendo aqui no painel.";
+        } else {
+          btn.hidden = false;
+          hint.hidden = false;
+          hint.textContent = "Ative para também ser avisado fora do painel quando uma conta vencer ou estiver perto de vencer.";
+        }
+      }
+
+      function notificarNoAparelho(alertas) {
+        if (notificacaoAparelhoEnviada) return;
+        if (!("Notification" in window) || Notification.permission !== "granted") return;
+        notificacaoAparelhoEnviada = true;
+        var partes = [];
+        if (alertas.vencidas.length) partes.push(alertas.vencidas.length === 1 ? "1 conta vencida" : alertas.vencidas.length + " contas vencidas");
+        if (alertas.proximas.length) partes.push(alertas.proximas.length === 1 ? "1 vence nos próximos dias" : alertas.proximas.length + " vencem nos próximos dias");
+        var primeira = alertas.vencidas[0] || alertas.proximas[0];
+        var corpo = partes.join(" • ") + (primeira ? ". Primeira: " + primeira.conta.nome + " — " + fmtBRL.format(Number(primeira.conta.valor) || 0) + " (" + textoQuandoAlerta(primeira).toLowerCase() + ")." : ".");
+        var opcoes = { body: corpo, icon: "data:image/png;base64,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", tag: "dmf-vencimentos" };
+        try {
+          if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.ready.then(function (reg) {
+              if (reg && reg.showNotification) reg.showNotification("Despesas Mensais — avisos de vencimento", opcoes);
+              else new Notification("Despesas Mensais — avisos de vencimento", opcoes);
+            }).catch(function () {});
+          } else {
+            new Notification("Despesas Mensais — avisos de vencimento", opcoes);
+          }
+        } catch (e) {}
+      }
+
+      $("btn-notif").addEventListener("click", function () {
+        var panel = $("alerts-panel");
+        if (panel.hidden) { toast("Nenhuma conta vencida ou perto de vencer. Tudo em dia!"); return; }
+        panel.scrollIntoView({ block: "start" });
+      });
+      $("btn-notif-perm").addEventListener("click", function () {
+        if (!("Notification" in window)) return;
+        Notification.requestPermission().then(function (perm) {
+          if (perm === "granted") {
+            toast("Notificações ativadas neste aparelho.");
+            notificacaoAparelhoEnviada = false;
+          }
+          atualizarAlertas();
+        }).catch(function () {});
+      });
+      $("alerts-panel").addEventListener("click", function (ev) {
+        var btn = ev.target.closest("button[data-alert-pay]");
+        if (!btn) return;
+        var id = btn.getAttribute("data-alert-pay");
+        var conta = null;
+        contas.forEach(function (c) { if (c.id === id) conta = c; });
+        if (conta) alternarPago(conta, btn.getAttribute("data-mes") || mesVisivel);
+      });
 
       /* ================= month nav ================= */
       $("btn-prev").addEventListener("click", function () { mesVisivel = somarMeses(mesVisivel, -1); render(); });
@@ -1226,16 +1449,17 @@ service cloud.firestore {
       $("bill-list").addEventListener("click", tratarCliqueLista);
       $("receita-list").addEventListener("click", tratarCliqueLista);
 
-      function alternarPago(conta) {
-        var docId = conta.id + "_" + mesVisivel;
+      function alternarPago(conta, mesRef) {
+        var mesPagamento = mesRef || mesVisivel;
+        var docId = conta.id + "_" + mesPagamento;
         var ref = db.collection("pagamentos").doc(docId);
         var ehReceita = conta.natureza === "receita";
-        if (pagamentos[conta.id + "|" + mesVisivel]) {
+        if (pagamentos[conta.id + "|" + mesPagamento]) {
           ref.delete().catch(function (e) { toast("Erro ao desmarcar: " + e.message); });
         } else {
           ref.set({
             contaId: conta.id,
-            mes: mesVisivel,
+            mes: mesPagamento,
             pagoEm: firebase.firestore.FieldValue.serverTimestamp()
           }).catch(function (e) { toast("Erro ao marcar como " + (ehReceita ? "recebida" : "paga") + ": " + e.message); });
         }
