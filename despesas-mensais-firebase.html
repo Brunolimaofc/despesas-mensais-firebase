@@ -1,0 +1,1309 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Despesas Mensais Firebase</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f3f5f1;
+        --surface: #ffffff;
+        --surface-2: #e9ede6;
+        --ink: #17211a;
+        --ink-2: #5c6c60;
+        --line: #dbe1d7;
+        --brand: #0c7a47;
+        --brand-strong: #095c36;
+        --brand-soft: #dff1e5;
+        --on-brand: #ffffff;
+        --danger: #b3372a;
+        --danger-soft: #fae7e2;
+        --warn: #8a5f0d;
+        --warn-soft: #f8eed3;
+        --chip: #edf0ea;
+        --shadow: 0 10px 30px rgba(23, 33, 26, 0.1);
+        --focus: #0c7a47;
+      }
+      [data-theme="dark"] {
+        --bg: #0e140f;
+        --surface: #17211a;
+        --surface-2: #1f2b21;
+        --ink: #e9f0ea;
+        --ink-2: #9db1a1;
+        --line: #2b3a2e;
+        --brand: #2cb673;
+        --brand-strong: #35cc82;
+        --brand-soft: #143325;
+        --on-brand: #08130c;
+        --danger: #e4705f;
+        --danger-soft: #3a211c;
+        --warn: #e3b64e;
+        --warn-soft: #372d10;
+        --chip: #22301f;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+        --focus: #2cb673;
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 16px;
+        line-height: 1.45;
+      }
+      h1, h2, h3 { font-family: "Sora", "Public Sans", sans-serif; margin: 0; }
+      button { font: inherit; cursor: pointer; }
+      input, select, textarea { font: inherit; color: var(--ink); }
+      :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+      .view { display: none; }
+      .view.active { display: block; }
+
+      /* ---------- theme button (small icon only) ---------- */
+      #btn-theme {
+        position: fixed;
+        top: max(12px, env(safe-area-inset-top));
+        right: 14px;
+        z-index: 60;
+        width: 40px; height: 40px;
+        display: inline-flex; align-items: center; justify-content: center;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--surface);
+        color: var(--ink-2);
+        box-shadow: var(--shadow);
+      }
+      #btn-theme svg { width: 19px; height: 19px; }
+      #btn-theme .icon-sun { display: none; }
+      [data-theme="dark"] #btn-theme .icon-sun { display: block; }
+      [data-theme="dark"] #btn-theme .icon-moon { display: none; }
+
+      .iconbtn {
+        width: 40px; height: 40px; flex: none;
+        display: inline-flex; align-items: center; justify-content: center;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--surface);
+        color: var(--ink-2);
+      }
+      .iconbtn:hover { color: var(--ink); border-color: var(--ink-2); }
+      .iconbtn svg { width: 19px; height: 19px; }
+
+      /* ---------- config view ---------- */
+      .config-wrap { max-width: 1080px; margin: 0 auto; padding: 28px 18px 64px; }
+      .config-head { max-width: 640px; margin-bottom: 26px; padding-right: 52px; }
+      .config-head h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; }
+      .config-head p { color: var(--ink-2); margin: 8px 0 0; }
+      .config-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+      @media (max-width: 820px) { .config-grid { grid-template-columns: minmax(0, 1fr); } }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 22px;
+        min-width: 0;
+      }
+      .steps li { min-width: 0; }
+      .steps p { overflow-wrap: break-word; }
+      .card h2 { font-size: 18px; font-weight: 700; margin-bottom: 14px; }
+      .steps { margin: 0; padding-left: 22px; display: grid; gap: 12px; color: var(--ink); }
+      .steps li::marker { font-weight: 700; color: var(--brand); }
+      .steps p { margin: 0; }
+      .steps .sub { color: var(--ink-2); font-size: 14px; margin-top: 3px; }
+      .steps code, .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.92em; }
+      .rules-box {
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 12px 14px;
+        margin-top: 10px;
+        overflow-x: auto;
+      }
+      .rules-box pre { margin: 0; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .note-warn {
+        margin-top: 14px;
+        background: var(--warn-soft);
+        color: var(--warn);
+        border-radius: 10px;
+        padding: 12px 14px;
+        font-size: 14px;
+      }
+      [data-theme="dark"] .note-warn { color: var(--warn); }
+
+      .field { display: grid; gap: 6px; margin-bottom: 14px; }
+      .field label { font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
+      .field input, .field textarea, .field select {
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--surface);
+      }
+      .field textarea { min-height: 0; resize: vertical; }
+      .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px var(--brand-soft); }
+      .field .hint { font-size: 13px; color: var(--ink-2); }
+
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        min-height: 44px;
+        padding: 10px 18px;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        font-weight: 600;
+        background: var(--surface-2);
+        color: var(--ink);
+      }
+      .btn svg { width: 18px; height: 18px; }
+      .btn-primary { background: var(--brand); color: var(--on-brand); }
+      .btn-primary:hover { background: var(--brand-strong); }
+      .btn-ghost { background: transparent; border-color: var(--line); color: var(--ink-2); }
+      .btn-ghost:hover { color: var(--ink); }
+      .btn-danger { background: var(--danger); color: #fff; }
+      .btn-small { min-height: 38px; padding: 7px 13px; font-size: 14px; }
+      .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+      .form-error { display: none; color: var(--danger); font-size: 14px; margin: 4px 0 10px; font-weight: 600; }
+      .form-error.show { display: block; }
+
+      /* ---------- lock view ---------- */
+      .lock-wrap { min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+      .lock-card { width: 100%; max-width: 380px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 30px 26px; box-shadow: var(--shadow); text-align: center; }
+      .lock-badge {
+        width: 58px; height: 58px; margin: 0 auto 16px;
+        border-radius: 999px;
+        background: var(--brand-soft);
+        color: var(--brand);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .lock-badge svg { width: 27px; height: 27px; }
+      .lock-card h1 { font-size: 21px; font-weight: 700; }
+      .lock-card .lock-sub { color: var(--ink-2); font-size: 14.5px; margin: 8px 0 20px; }
+      .lock-card .field { text-align: left; }
+      .lock-card .btn { width: 100%; }
+      .lock-alt { margin-top: 18px; }
+      .linkbtn { background: none; border: none; color: var(--brand); font-weight: 600; padding: 8px 6px; min-height: 36px; }
+      .linkbtn:hover { text-decoration: underline; }
+      .lock-loading { color: var(--ink-2); }
+
+      /* ---------- app view ---------- */
+      .app-wrap { max-width: 880px; margin: 0 auto; padding: 20px 16px 80px; }
+      .appbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 18px; padding-right: 50px; }
+      .monthnav { display: flex; align-items: center; gap: 6px; }
+      .monthnav h1 { font-size: 25px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+      .monthnav .iconbtn { border: none; background: transparent; box-shadow: none; width: 38px; height: 38px; }
+      .monthnav .iconbtn:hover { background: var(--surface-2); }
+      #btn-today { display: none; font-size: 13px; padding: 2px 4px; min-height: 28px; }
+      #btn-today.show { display: inline-block; }
+      .appbar-actions { display: flex; align-items: center; gap: 8px; }
+      #conn-dot { width: 10px; height: 10px; border-radius: 999px; background: var(--ink-2); flex: none; }
+      #conn-dot.on { background: var(--brand); }
+      #conn-dot.err { background: var(--danger); }
+
+      .summary {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px 20px;
+        margin-bottom: 16px;
+      }
+      .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      @media (max-width: 560px) { .summary-grid { grid-template-columns: 1fr 1fr 1fr; gap: 8px; } .stat strong { font-size: 17px; } }
+      .stat { display: grid; gap: 2px; }
+      .stat-label { font-size: 12.5px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2); }
+      .stat strong { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 21px; font-weight: 600; }
+      .stat strong.ok { color: var(--brand); }
+      .stat strong.neg { color: var(--danger); }
+      .progress { height: 8px; border-radius: 999px; background: var(--surface-2); margin-top: 16px; overflow: hidden; }
+      #progress-bar { height: 100%; width: 0%; background: var(--brand); border-radius: 999px; transition: width 0.35s ease; }
+      #progress-text { margin: 8px 0 0; font-size: 13.5px; color: var(--ink-2); }
+
+      .overdue-banner {
+        display: none;
+        align-items: center; gap: 10px;
+        background: var(--danger-soft);
+        color: var(--danger);
+        border-radius: 12px;
+        padding: 12px 16px;
+        font-weight: 600;
+        margin-bottom: 16px;
+      }
+      .overdue-banner.show { display: flex; }
+      .overdue-banner svg { width: 20px; height: 20px; flex: none; }
+
+      .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+      .toolbar .count { color: var(--ink-2); font-size: 14.5px; font-weight: 600; }
+
+      .bill-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+      .bill {
+        display: flex; align-items: center; gap: 12px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 13px 14px;
+      }
+      .bill.is-paid { opacity: 0.62; }
+      .bill.is-overdue { border-color: var(--danger); }
+      .paytoggle {
+        width: 40px; height: 40px; flex: none;
+        border-radius: 999px;
+        border: 2px solid var(--line);
+        background: transparent;
+        color: transparent;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .paytoggle svg { width: 19px; height: 19px; }
+      .paytoggle:hover { border-color: var(--brand); }
+      .bill.is-paid .paytoggle { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+      .bill-main { flex: 1; min-width: 0; }
+      .bill-top { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+      .bill-name { font-weight: 700; font-size: 16px; overflow-wrap: anywhere; }
+      .bill.is-paid .bill-name { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+      .chip {
+        font-size: 12px; font-weight: 700;
+        background: var(--chip); color: var(--ink-2);
+        border-radius: 999px; padding: 3px 9px;
+        white-space: nowrap;
+      }
+      .chip-parcela { background: var(--brand-soft); color: var(--brand); }
+      .chip-late { background: var(--danger-soft); color: var(--danger); }
+      .bill-meta { color: var(--ink-2); font-size: 13.5px; margin-top: 2px; }
+      .bill-notes { color: var(--ink-2); font-size: 13.5px; margin-top: 3px; font-style: italic; overflow-wrap: anywhere; }
+      .bill-side { text-align: right; flex: none; }
+      .bill-amount { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 600; font-size: 16.5px; white-space: nowrap; }
+      .bill.is-receita .bill-amount { color: var(--brand); }
+      .bill.is-receita.is-paid .bill-name { text-decoration: none; }
+      .chip-receita { background: var(--brand-soft); color: var(--brand); }
+      .list-section { margin-top: 20px; }
+      .list-section > h2 { font-size: 15.5px; font-weight: 700; margin: 0 2px 10px; }
+      .bill-actions { display: flex; gap: 2px; justify-content: flex-end; margin-top: 2px; }
+      .bill-actions button {
+        width: 36px; height: 36px;
+        display: inline-flex; align-items: center; justify-content: center;
+        border: none; background: transparent; border-radius: 8px; color: var(--ink-2);
+      }
+      .bill-actions button:hover { background: var(--surface-2); color: var(--ink); }
+      .bill-actions button.del:hover { color: var(--danger); }
+      .bill-actions svg { width: 17px; height: 17px; }
+
+      .empty {
+        text-align: center;
+        border: 1.5px dashed var(--line);
+        border-radius: 14px;
+        padding: 38px 20px;
+        color: var(--ink-2);
+      }
+      .empty h2 { color: var(--ink); font-size: 18px; margin-bottom: 6px; }
+      .empty p { margin: 0 0 16px; }
+
+      /* ---------- modal ---------- */
+      .modal-overlay {
+        position: fixed; inset: 0; z-index: 80;
+        background: rgba(10, 16, 11, 0.52);
+        display: none; align-items: flex-end; justify-content: center;
+        padding: 0;
+      }
+      .modal-overlay.open { display: flex; }
+      .modal-card {
+        background: var(--surface);
+        width: 100%; max-width: 520px;
+        max-height: 92dvh; overflow-y: auto;
+        border-radius: 18px 18px 0 0;
+        padding: 22px 20px 26px;
+      }
+      @media (min-width: 640px) {
+        .modal-overlay { align-items: center; padding: 20px; }
+        .modal-card { border-radius: 16px; }
+      }
+      .modal-card h2 { font-size: 19px; font-weight: 700; margin-bottom: 16px; }
+      .tipo-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+      .tipo-group.cols-2 { grid-template-columns: repeat(2, 1fr); }
+      .tipo-group label {
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 6px;
+        text-align: center;
+        font-weight: 600; font-size: 14.5px;
+        cursor: pointer;
+        min-height: 44px;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .tipo-group input { position: absolute; opacity: 0; pointer-events: none; }
+      .tipo-group label:has(input:checked) { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
+      .tipo-group label:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+      .form-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      @media (max-width: 480px) { .form-2col { grid-template-columns: 1fr; } }
+      .cond { display: none; }
+      .cond.show { display: block; }
+
+      /* ---------- toast ---------- */
+      #toast {
+        position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(16px);
+        background: var(--ink); color: var(--bg);
+        padding: 11px 18px; border-radius: 999px;
+        font-size: 14.5px; font-weight: 600;
+        opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
+        z-index: 90; max-width: calc(100vw - 32px); text-align: center;
+      }
+      #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+      @media (prefers-reduced-motion: reduce) {
+        #progress-bar, #toast { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <button id="btn-theme" type="button" aria-label="Alternar tema claro/escuro" title="Alternar tema">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+    </button>
+
+    <!-- ============ CONFIG VIEW ============ -->
+    <section id="view-config" class="view">
+      <div class="config-wrap">
+        <div class="config-head">
+          <h1>Configuração do Firebase</h1>
+          <p>As contas e os pagamentos ficam no Firestore do seu projeto Firebase. Cole a configuração do projeto para conectar — ela fica salva neste navegador, e em cada navegador novo basta colar a mesma configuração uma vez.</p>
+        </div>
+        <div class="config-grid">
+          <div class="card">
+            <h2>Como criar o projeto no Firebase</h2>
+            <ol class="steps">
+              <li>
+                <p>Entre em <strong>console.firebase.google.com</strong> com sua conta Google e clique em <strong>“Criar um projeto”</strong> (ou “Adicionar projeto”).</p>
+              </li>
+              <li>
+                <p>Dê um nome ao projeto (por exemplo, <strong>despesas-mensais</strong>), aceite os termos e continue. Pode desativar o Google Analytics.</p>
+              </li>
+              <li>
+                <p>No menu da esquerda, abra <strong>Criação (Build) → Firestore Database</strong> e clique em <strong>“Criar banco de dados”</strong>. Escolha <strong>“Iniciar no modo de teste”</strong> e confirme.</p>
+              </li>
+              <li>
+                <p>Ainda no Firestore, abra a aba <strong>Regras</strong>, apague o conteúdo e cole as regras abaixo. Sem isso, o modo de teste bloqueia o acesso depois de 30 dias.</p>
+                <div class="rules-box"><pre id="rules-text">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}</pre></div>
+                <div class="btn-row">
+                  <button class="btn btn-ghost btn-small" type="button" id="btn-copy-rules">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    Copiar regras
+                  </button>
+                </div>
+                <div class="note-warn">Com essas regras, quem tiver a configuração do projeto consegue ler e escrever na base. A senha do painel é uma trava simples contra abertura casual — não compartilhe a configuração com quem não deve ver suas contas.</div>
+              </li>
+              <li>
+                <p>Volte à <strong>página inicial do projeto</strong> e clique no ícone <strong>&lt;/&gt; (Web)</strong> para registrar um app web. Dê um apelido qualquer e clique em <strong>“Registrar app”</strong>.</p>
+              </li>
+              <li>
+                <p>O console mostra um objeto chamado <span class="mono">firebaseConfig</span>. Copie tudo e cole no formulário ao lado — ou preencha os campos um a um.</p>
+              </li>
+            </ol>
+          </div>
+
+          <div class="card">
+            <h2>Configuração do projeto</h2>
+            <form id="form-config" novalidate>
+              <div class="field">
+                <label for="cfg-paste">Colar o firebaseConfig inteiro (mais rápido)</label>
+                <textarea id="cfg-paste" rows="5" placeholder='const firebaseConfig = {&#10;  apiKey: "...",&#10;  authDomain: "...",&#10;  ...&#10;};' spellcheck="false"></textarea>
+                <div class="btn-row" style="margin-top:2px">
+                  <button class="btn btn-ghost btn-small" type="button" id="btn-parse">Preencher campos a partir do texto</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="cfg-apiKey">apiKey</label>
+                <input id="cfg-apiKey" type="text" autocomplete="off" spellcheck="false" />
+              </div>
+              <div class="field">
+                <label for="cfg-authDomain">authDomain</label>
+                <input id="cfg-authDomain" type="text" autocomplete="off" spellcheck="false" placeholder="seu-projeto.firebaseapp.com" />
+              </div>
+              <div class="field">
+                <label for="cfg-projectId">projectId</label>
+                <input id="cfg-projectId" type="text" autocomplete="off" spellcheck="false" placeholder="seu-projeto" />
+              </div>
+              <div class="field">
+                <label for="cfg-storageBucket">storageBucket</label>
+                <input id="cfg-storageBucket" type="text" autocomplete="off" spellcheck="false" placeholder="seu-projeto.appspot.com" />
+              </div>
+              <div class="field">
+                <label for="cfg-messagingSenderId">messagingSenderId</label>
+                <input id="cfg-messagingSenderId" type="text" autocomplete="off" spellcheck="false" />
+              </div>
+              <div class="field">
+                <label for="cfg-appId">appId</label>
+                <input id="cfg-appId" type="text" autocomplete="off" spellcheck="false" />
+              </div>
+              <p class="form-error" id="config-error"></p>
+              <div class="btn-row">
+                <button class="btn btn-primary" type="submit">Salvar e conectar</button>
+                <button class="btn btn-ghost" type="button" id="btn-config-back" hidden>Voltar ao painel</button>
+                <button class="btn btn-ghost" type="button" id="btn-config-remove" hidden>Remover configuração</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ LOCK VIEW ============ -->
+    <section id="view-lock" class="view">
+      <div class="lock-wrap">
+        <div class="lock-card">
+          <div class="lock-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <div id="lock-loading" class="lock-loading">
+            <h1>Conectando…</h1>
+            <p class="lock-sub">Ligando ao Firestore do seu projeto.</p>
+          </div>
+          <div id="lock-error" hidden>
+            <h1>Não foi possível conectar</h1>
+            <p class="lock-sub" id="lock-error-text">Confira se o Firestore Database foi criado no projeto e se a configuração está correta.</p>
+            <div class="btn-row" style="justify-content:center">
+              <button class="btn btn-primary" type="button" id="btn-retry">Tentar de novo</button>
+              <button class="btn btn-ghost" type="button" id="btn-lock-edit-config">Editar configuração</button>
+            </div>
+          </div>
+          <form id="form-lock" hidden novalidate>
+            <h1 id="lock-title">Painel bloqueado</h1>
+            <p class="lock-sub" id="lock-sub">Digite a senha para ver as contas.</p>
+            <div class="field">
+              <label for="lock-pass">Senha</label>
+              <input id="lock-pass" type="password" autocomplete="current-password" />
+            </div>
+            <div class="field cond" id="lock-confirm-wrap">
+              <label for="lock-pass2">Repita a senha</label>
+              <input id="lock-pass2" type="password" autocomplete="new-password" />
+            </div>
+            <p class="form-error" id="lock-form-error"></p>
+            <button class="btn btn-primary" type="submit" id="lock-submit">Entrar</button>
+            <div class="lock-alt">
+              <button class="linkbtn" type="button" id="btn-lock-config">Configuração do Firebase</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ APP VIEW ============ -->
+    <section id="view-app" class="view">
+      <div class="app-wrap">
+        <div class="appbar">
+          <div>
+            <div class="monthnav">
+              <button class="iconbtn" id="btn-prev" type="button" aria-label="Mês anterior">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <h1 id="month-title">—</h1>
+              <button class="iconbtn" id="btn-next" type="button" aria-label="Próximo mês">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            </div>
+            <button class="linkbtn" id="btn-today" type="button">Voltar ao mês atual</button>
+          </div>
+          <div class="appbar-actions">
+            <span id="conn-dot" title="Estado da conexão com o Firestore"></span>
+            <button class="iconbtn" id="btn-app-config" type="button" aria-label="Configuração do Firebase" title="Configuração do Firebase">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+            <button class="iconbtn" id="btn-lock-now" type="button" aria-label="Bloquear o painel" title="Bloquear">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="summary">
+          <div class="summary-grid">
+            <div class="stat">
+              <span class="stat-label">Receitas do mês</span>
+              <strong id="sum-receitas" class="ok">R$ 0,00</strong>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Despesas do mês</span>
+              <strong id="sum-despesas">R$ 0,00</strong>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Saldo previsto</span>
+              <strong id="sum-saldo">R$ 0,00</strong>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Recebido</span>
+              <strong id="sum-recebido" class="ok">R$ 0,00</strong>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Já pago</span>
+              <strong id="sum-pago" class="ok">R$ 0,00</strong>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Falta pagar</span>
+              <strong id="sum-falta">R$ 0,00</strong>
+            </div>
+          </div>
+          <div class="progress"><div id="progress-bar"></div></div>
+          <p id="progress-text">Nenhuma conta neste mês.</p>
+        </div>
+
+        <div class="overdue-banner" id="overdue-banner" role="alert">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          <span id="overdue-text"></span>
+        </div>
+
+        <div class="toolbar">
+          <span class="count" id="bill-count"></span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-ghost" id="btn-new-receita" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+              Nova receita
+            </button>
+            <button class="btn btn-primary" id="btn-new" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+              Nova conta
+            </button>
+          </div>
+        </div>
+
+        <div class="list-section" id="receitas-wrap" hidden>
+          <h2>Receitas</h2>
+          <ul class="bill-list" id="receita-list"></ul>
+        </div>
+
+        <div class="list-section" id="contas-wrap" hidden>
+          <h2>Contas a pagar</h2>
+          <ul class="bill-list" id="bill-list"></ul>
+        </div>
+
+        <div class="empty" id="empty-state" hidden>
+          <h2>Nenhuma conta nem receita neste mês</h2>
+          <p>Adicione uma conta a pagar ou uma receita para acompanhar o mês.</p>
+          <div class="btn-row" style="justify-content:center">
+            <button class="btn btn-primary" id="btn-new-empty" type="button">Nova conta</button>
+            <button class="btn btn-ghost" id="btn-new-receita-empty" type="button">Nova receita</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MODAL ============ -->
+    <div class="modal-overlay" id="modal-overlay">
+      <div class="modal-card" role="dialog" aria-modal="true" id="modal-card"></div>
+    </div>
+
+    <div id="toast" role="status"></div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script>
+      "use strict";
+
+      /* ================= theme ================= */
+      var THEME_KEY = "dmf.theme";
+      function aplicarTema(t) {
+        if (t) document.documentElement.setAttribute("data-theme", t);
+      }
+      (function initTema() {
+        var salvo = null;
+        try { salvo = localStorage.getItem(THEME_KEY); } catch (e) {}
+        if (salvo === "light" || salvo === "dark") aplicarTema(salvo);
+        else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) aplicarTema("dark");
+        else aplicarTema("light");
+      })();
+      document.getElementById("btn-theme").addEventListener("click", function () {
+        var atual = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+        var novo = atual === "dark" ? "light" : "dark";
+        aplicarTema(novo);
+        try { localStorage.setItem(THEME_KEY, novo); } catch (e) {}
+      });
+
+      /* ================= helpers ================= */
+      function $(id) { return document.getElementById(id); }
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      var fmtBRL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+      function mesDe(date) {
+        return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0");
+      }
+      function mesAtualStr() { return mesDe(new Date()); }
+      function somarMeses(mesStr, n) {
+        var p = mesStr.split("-");
+        var d = new Date(Number(p[0]), Number(p[1]) - 1 + n, 1);
+        return mesDe(d);
+      }
+      function diffMeses(a, b) {
+        var pa = a.split("-"), pb = b.split("-");
+        return (Number(pb[0]) - Number(pa[0])) * 12 + (Number(pb[1]) - Number(pa[1]));
+      }
+      function rotuloMes(mesStr) {
+        var p = mesStr.split("-");
+        var s = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" }).format(new Date(Number(p[0]), Number(p[1]) - 1, 1));
+        return s.charAt(0).toUpperCase() + s.slice(1);
+      }
+      function diasNoMes(mesStr) {
+        var p = mesStr.split("-");
+        return new Date(Number(p[0]), Number(p[1]), 0).getDate();
+      }
+      function parseValor(txt) {
+        if (txt == null) return NaN;
+        var s = String(txt).trim().replace(/[R$\s]/g, "");
+        if (s.indexOf(",") >= 0) s = s.replace(/\./g, "").replace(",", ".");
+        var v = parseFloat(s);
+        return isNaN(v) ? NaN : Math.round(v * 100) / 100;
+      }
+      function valorParaInput(v) {
+        return (Math.round(v * 100) / 100).toFixed(2).replace(".", ",");
+      }
+      var toastTimer = null;
+      function toast(msg) {
+        var t = $("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.remove("show"); }, 3200);
+      }
+
+      /* ================= views ================= */
+      function mostrarView(nome) {
+        ["config", "lock", "app"].forEach(function (v) {
+          $("view-" + v).classList.toggle("active", v === nome);
+        });
+        window.scrollTo(0, 0);
+      }
+
+      /* ================= firebase config ================= */
+      var CFG_KEY = "dmf.firebaseConfig";
+      var CFG_FIELDS = ["apiKey", "authDomain", "projectId", "storageBucket", "messagingSenderId", "appId"];
+      var DEFAULT_FIREBASE_CONFIG = {
+        apiKey: "AIzaSyBkzm9jXvzhYNEP5geDrgPqrAtRGEsWqIc",
+        authDomain: "despesas-mensais-72c32.firebaseapp.com",
+        projectId: "despesas-mensais-72c32",
+        storageBucket: "despesas-mensais-72c32.firebasestorage.app",
+        messagingSenderId: "248415211713",
+        appId: "1:248415211713:web:bdc6022fc87b876316c440"
+      };
+      function lerConfigGuardada() {
+        try {
+          var raw = localStorage.getItem(CFG_KEY);
+          if (!raw) return null;
+          var cfg = JSON.parse(raw);
+          if (cfg && cfg.apiKey && cfg.projectId) return cfg;
+          return null;
+        } catch (e) { return null; }
+      }
+      function lerConfigSalva() {
+        return lerConfigGuardada() || DEFAULT_FIREBASE_CONFIG;
+      }
+      function preencherFormConfig(cfg) {
+        CFG_FIELDS.forEach(function (k) { $("cfg-" + k).value = cfg && cfg[k] ? cfg[k] : ""; });
+      }
+      function extrairConfigDoTexto(texto) {
+        var cfg = {};
+        CFG_FIELDS.forEach(function (k) {
+          var m = String(texto).match(new RegExp(k + "\\s*:\\s*[\"']([^\"']+)[\"']"));
+          if (m) cfg[k] = m[1];
+        });
+        return cfg;
+      }
+      $("btn-parse").addEventListener("click", function () {
+        var cfg = extrairConfigDoTexto($("cfg-paste").value);
+        var achou = CFG_FIELDS.some(function (k) { return cfg[k]; });
+        if (!achou) { toast("Não encontrei os campos no texto colado."); return; }
+        preencherFormConfig(cfg);
+        toast("Campos preenchidos a partir do texto.");
+      });
+      $("btn-copy-rules").addEventListener("click", function () {
+        var texto = $("rules-text").textContent;
+        function ok() { toast("Regras copiadas."); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(texto).then(ok, function () { toast("Não foi possível copiar automaticamente."); });
+        } else { toast("Copie o texto das regras manualmente."); }
+      });
+      $("form-config").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var cfg = {};
+        CFG_FIELDS.forEach(function (k) { cfg[k] = $("cfg-" + k).value.trim(); });
+        var erro = $("config-error");
+        if (!cfg.apiKey || !cfg.projectId) {
+          erro.textContent = "Preencha pelo menos o apiKey e o projectId (estão no firebaseConfig do console).";
+          erro.classList.add("show");
+          return;
+        }
+        erro.classList.remove("show");
+        try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+        location.reload();
+      });
+      $("btn-config-remove").addEventListener("click", function () {
+        try { localStorage.removeItem(CFG_KEY); } catch (e) {}
+        location.reload();
+      });
+      $("btn-config-back").addEventListener("click", function () {
+        mostrarView(desbloqueado ? "app" : "lock");
+      });
+
+      /* ================= state ================= */
+      var db = null;
+      var desbloqueado = false;
+      var ouvintesAtivos = false;
+      var contas = [];               // docs da coleção "contas"
+      var pagamentos = {};           // chave contaId|mes -> true
+      var mesVisivel = mesAtualStr();
+      var senhaHashSalva = null;     // hash vindo de meta/painel (null = ainda não criada)
+      var modoSenha = "enter";       // "enter" | "create"
+      var editandoId = null;
+
+      /* ================= password ================= */
+      function hashSimples(str) {
+        var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+        for (var i = 0; i < str.length; i++) {
+          var ch = str.charCodeAt(i);
+          h1 = Math.imul(h1 ^ ch, 2654435761);
+          h2 = Math.imul(h2 ^ ch, 1597334677);
+        }
+        h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+        h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+        return (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0");
+      }
+      function hashSenha(senha, projectId) {
+        var entrada = "dmf::" + projectId + "::" + senha;
+        if (window.crypto && crypto.subtle && crypto.subtle.digest) {
+          return crypto.subtle.digest("SHA-256", new TextEncoder().encode(entrada)).then(function (buf) {
+            return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+              return b.toString(16).padStart(2, "0");
+            }).join("");
+          }).catch(function () { return hashSimples(entrada); });
+        }
+        return Promise.resolve(hashSimples(entrada));
+      }
+
+      function mostrarLockEstado(estado) {
+        $("lock-loading").hidden = estado !== "loading";
+        $("lock-error").hidden = estado !== "error";
+        $("form-lock").hidden = estado !== "form";
+      }
+      function prepararFormSenha() {
+        if (modoSenha === "create") {
+          $("lock-title").textContent = "Crie a senha do painel";
+          $("lock-sub").textContent = "É uma trava simples para o painel não abrir direto. Ela fica guardada no seu Firestore e vale em todos os navegadores.";
+          $("lock-submit").textContent = "Criar senha e entrar";
+          $("lock-confirm-wrap").classList.add("show");
+          $("lock-pass").setAttribute("autocomplete", "new-password");
+        } else {
+          $("lock-title").textContent = "Painel bloqueado";
+          $("lock-sub").textContent = "Digite a senha para ver as contas.";
+          $("lock-submit").textContent = "Entrar";
+          $("lock-confirm-wrap").classList.remove("show");
+          $("lock-pass").setAttribute("autocomplete", "current-password");
+        }
+        mostrarLockEstado("form");
+      }
+      $("form-lock").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var erro = $("lock-form-error");
+        erro.classList.remove("show");
+        var senha = $("lock-pass").value;
+        var cfg = lerConfigSalva();
+        if (!senha) {
+          erro.textContent = "Digite a senha.";
+          erro.classList.add("show");
+          return;
+        }
+        if (modoSenha === "create") {
+          if (senha.length < 4) {
+            erro.textContent = "Use pelo menos 4 caracteres.";
+            erro.classList.add("show");
+            return;
+          }
+          if (senha !== $("lock-pass2").value) {
+            erro.textContent = "As senhas não coincidem.";
+            erro.classList.add("show");
+            return;
+          }
+          hashSenha(senha, cfg.projectId).then(function (h) {
+            return db.doc("meta/painel").set({
+              senhaHash: h,
+              atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
+            }).then(function () {
+              senhaHashSalva = h;
+              desbloquear();
+            });
+          }).catch(function () {
+            erro.textContent = "Não foi possível salvar a senha. Tente de novo.";
+            erro.classList.add("show");
+          });
+        } else {
+          hashSenha(senha, cfg.projectId).then(function (h) {
+            if (h === senhaHashSalva) desbloquear();
+            else {
+              erro.textContent = "Senha incorreta.";
+              erro.classList.add("show");
+              $("lock-pass").value = "";
+              $("lock-pass").focus();
+            }
+          });
+        }
+      });
+      $("btn-retry").addEventListener("click", function () { location.reload(); });
+      $("btn-lock-edit-config").addEventListener("click", abrirConfig);
+      $("btn-lock-config").addEventListener("click", abrirConfig);
+
+      function abrirConfig() {
+        var cfg = lerConfigSalva();
+        preencherFormConfig(cfg);
+        $("btn-config-back").hidden = !cfg;
+        $("btn-config-remove").hidden = !lerConfigGuardada();
+        mostrarView("config");
+      }
+
+      function desbloquear() {
+        desbloqueado = true;
+        $("lock-pass").value = "";
+        $("lock-pass2").value = "";
+        mostrarView("app");
+        iniciarOuvintes();
+        render();
+      }
+      $("btn-lock-now").addEventListener("click", function () {
+        desbloqueado = false;
+        modoSenha = senhaHashSalva ? "enter" : "create";
+        prepararFormSenha();
+        mostrarView("lock");
+      });
+      $("btn-app-config").addEventListener("click", abrirConfig);
+
+      /* ================= firestore ================= */
+      function iniciarOuvintes() {
+        if (ouvintesAtivos || !db) return;
+        ouvintesAtivos = true;
+        db.collection("contas").onSnapshot(function (snap) {
+          contas = [];
+          snap.forEach(function (doc) {
+            var d = doc.data();
+            d.id = doc.id;
+            contas.push(d);
+          });
+          $("conn-dot").className = "on";
+          if (desbloqueado) render();
+        }, function (err) {
+          $("conn-dot").className = "err";
+          toast("Erro ao sincronizar as contas: " + (err && err.message ? err.message : err));
+        });
+        db.collection("pagamentos").onSnapshot(function (snap) {
+          pagamentos = {};
+          snap.forEach(function (doc) {
+            var d = doc.data();
+            if (d.contaId && d.mes) pagamentos[d.contaId + "|" + d.mes] = true;
+          });
+          if (desbloqueado) render();
+        }, function (err) {
+          toast("Erro ao sincronizar os pagamentos: " + (err && err.message ? err.message : err));
+        });
+      }
+
+      /* ================= occurrences & render ================= */
+      function ocorrenciasDoMes(mes) {
+        var lista = [];
+        contas.forEach(function (c) {
+          var oc = null;
+          if (c.tipo === "fixa") {
+            oc = { conta: c, parcela: null };
+          } else if (c.tipo === "unica") {
+            if (c.mes === mes) oc = { conta: c, parcela: null };
+          } else if (c.tipo === "parcelada") {
+            var n = diffMeses(c.mesInicio || mes, mes) + 1;
+            if (n >= 1 && n <= Number(c.parcelasTotal || 0)) oc = { conta: c, parcela: n };
+          }
+          if (oc) {
+            var dia = Math.min(Number(c.dia) || 1, diasNoMes(mes));
+            var p = mes.split("-");
+            oc.dia = dia;
+            oc.receita = c.natureza === "receita";
+            oc.vencimento = new Date(Number(p[0]), Number(p[1]) - 1, dia);
+            oc.pago = !!pagamentos[c.id + "|" + mes];
+            var hoje = new Date();
+            hoje.setHours(0, 0, 0, 0);
+            oc.atrasada = !oc.receita && !oc.pago && oc.vencimento < hoje;
+            lista.push(oc);
+          }
+        });
+        lista.sort(function (a, b) {
+          if (a.pago !== b.pago) return a.pago ? 1 : -1;
+          if (a.dia !== b.dia) return a.dia - b.dia;
+          return String(a.conta.nome || "").localeCompare(String(b.conta.nome || ""));
+        });
+        return lista;
+      }
+
+      var ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+      var ICON_EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>';
+      var ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+
+      function itemHtml(oc) {
+        var c = oc.conta;
+        var chips = "";
+        if (oc.parcela) chips += '<span class="chip chip-parcela">Parcela ' + oc.parcela + "/" + Number(c.parcelasTotal) + "</span>";
+        if (oc.receita) {
+          chips += oc.pago
+            ? '<span class="chip chip-receita">Recebida</span>'
+            : '<span class="chip">A receber</span>';
+        } else {
+          if (oc.atrasada) chips += '<span class="chip chip-late">Atrasada</span>';
+          if (oc.pago) chips += '<span class="chip">Paga</span>';
+        }
+        var meta = [];
+        if (c.categoria) meta.push(esc(c.categoria));
+        meta.push((oc.receita ? "recebe dia " : "vence dia ") + oc.dia);
+        if (c.tipo === "fixa") meta.push("fixa");
+        if (c.tipo === "unica") meta.push("única");
+        var rotuloToggle = oc.receita
+          ? (oc.pago ? "Desmarcar como recebida" : "Marcar como recebida")
+          : (oc.pago ? "Desmarcar como paga" : "Marcar como paga");
+        return '<li class="bill' + (oc.pago ? " is-paid" : "") + (oc.atrasada ? " is-overdue" : "") + (oc.receita ? " is-receita" : "") + '" data-id="' + esc(c.id) + '">'
+          + '<button type="button" class="paytoggle" data-act="toggle" aria-label="' + rotuloToggle + '" title="' + rotuloToggle + '">' + ICON_CHECK + "</button>"
+          + '<div class="bill-main"><div class="bill-top"><span class="bill-name">' + esc(c.nome) + "</span>" + chips + "</div>"
+          + '<div class="bill-meta">' + meta.join(" • ") + "</div>"
+          + (c.observacoes ? '<div class="bill-notes">' + esc(c.observacoes) + "</div>" : "")
+          + "</div>"
+          + '<div class="bill-side"><span class="bill-amount">' + (oc.receita ? "+ " : "") + fmtBRL.format(Number(c.valor) || 0) + "</span>"
+          + '<div class="bill-actions">'
+          + '<button type="button" data-act="edit" aria-label="' + (oc.receita ? "Editar receita" : "Editar conta") + '" title="Editar">' + ICON_EDIT + "</button>"
+          + '<button type="button" class="del" data-act="del" aria-label="' + (oc.receita ? "Apagar receita" : "Apagar conta") + '" title="Apagar">' + ICON_TRASH + "</button>"
+          + "</div></div></li>";
+      }
+
+      function render() {
+        $("month-title").textContent = rotuloMes(mesVisivel);
+        $("btn-today").classList.toggle("show", mesVisivel !== mesAtualStr());
+        var lista = ocorrenciasDoMes(mesVisivel);
+        var receitas = [], despesas = [];
+        lista.forEach(function (oc) { (oc.receita ? receitas : despesas).push(oc); });
+        var totRec = 0, recebido = 0, recCount = 0;
+        receitas.forEach(function (oc) {
+          var v = Number(oc.conta.valor) || 0;
+          totRec += v;
+          if (oc.pago) { recebido += v; recCount++; }
+        });
+        var totDesp = 0, pago = 0, atrasadas = 0, pagasCount = 0;
+        despesas.forEach(function (oc) {
+          var v = Number(oc.conta.valor) || 0;
+          totDesp += v;
+          if (oc.pago) { pago += v; pagasCount++; }
+          if (oc.atrasada) atrasadas++;
+        });
+        $("sum-receitas").textContent = fmtBRL.format(totRec);
+        $("sum-despesas").textContent = fmtBRL.format(totDesp);
+        var saldo = totRec - totDesp;
+        var saldoEl = $("sum-saldo");
+        saldoEl.textContent = fmtBRL.format(saldo);
+        saldoEl.className = saldo < 0 ? "neg" : "ok";
+        $("sum-recebido").textContent = fmtBRL.format(recebido);
+        $("sum-pago").textContent = fmtBRL.format(pago);
+        $("sum-falta").textContent = fmtBRL.format(totDesp - pago);
+        $("progress-bar").style.width = totDesp > 0 ? Math.round((pago / totDesp) * 100) + "%" : "0%";
+        var partes = [];
+        if (despesas.length) partes.push(pagasCount + " de " + despesas.length + (despesas.length === 1 ? " conta paga" : " contas pagas"));
+        if (receitas.length) partes.push(recCount + " de " + receitas.length + (receitas.length === 1 ? " receita recebida" : " receitas recebidas"));
+        $("progress-text").textContent = lista.length === 0
+          ? "Nenhuma conta nem receita neste mês."
+          : partes.join(" • ") + " neste mês.";
+        var banner = $("overdue-banner");
+        if (atrasadas > 0) {
+          $("overdue-text").textContent = atrasadas === 1
+            ? "1 conta atrasada neste mês."
+            : atrasadas + " contas atrasadas neste mês.";
+          banner.classList.add("show");
+        } else {
+          banner.classList.remove("show");
+        }
+        var contagem = [];
+        if (despesas.length) contagem.push(despesas.length === 1 ? "1 conta" : despesas.length + " contas");
+        if (receitas.length) contagem.push(receitas.length === 1 ? "1 receita" : receitas.length + " receitas");
+        $("bill-count").textContent = contagem.join(" • ");
+        $("empty-state").hidden = lista.length !== 0;
+        $("receitas-wrap").hidden = receitas.length === 0;
+        $("contas-wrap").hidden = despesas.length === 0;
+        $("receita-list").innerHTML = receitas.map(itemHtml).join("");
+        $("bill-list").innerHTML = despesas.map(itemHtml).join("");
+      }
+
+      /* ================= month nav ================= */
+      $("btn-prev").addEventListener("click", function () { mesVisivel = somarMeses(mesVisivel, -1); render(); });
+      $("btn-next").addEventListener("click", function () { mesVisivel = somarMeses(mesVisivel, 1); render(); });
+      $("btn-today").addEventListener("click", function () { mesVisivel = mesAtualStr(); render(); });
+
+      /* ================= list actions ================= */
+      function tratarCliqueLista(ev) {
+        var btn = ev.target.closest("button[data-act]");
+        if (!btn) return;
+        var li = btn.closest("li[data-id]");
+        if (!li) return;
+        var id = li.getAttribute("data-id");
+        var conta = null;
+        contas.forEach(function (c) { if (c.id === id) conta = c; });
+        if (!conta) return;
+        var act = btn.getAttribute("data-act");
+        if (act === "toggle") alternarPago(conta);
+        else if (act === "edit") abrirFormConta(conta);
+        else if (act === "del") confirmarApagar(conta);
+      }
+      $("bill-list").addEventListener("click", tratarCliqueLista);
+      $("receita-list").addEventListener("click", tratarCliqueLista);
+
+      function alternarPago(conta) {
+        var docId = conta.id + "_" + mesVisivel;
+        var ref = db.collection("pagamentos").doc(docId);
+        var ehReceita = conta.natureza === "receita";
+        if (pagamentos[conta.id + "|" + mesVisivel]) {
+          ref.delete().catch(function (e) { toast("Erro ao desmarcar: " + e.message); });
+        } else {
+          ref.set({
+            contaId: conta.id,
+            mes: mesVisivel,
+            pagoEm: firebase.firestore.FieldValue.serverTimestamp()
+          }).catch(function (e) { toast("Erro ao marcar como " + (ehReceita ? "recebida" : "paga") + ": " + e.message); });
+        }
+      }
+
+      /* ================= modal ================= */
+      function abrirModal(html) {
+        $("modal-card").innerHTML = html;
+        $("modal-overlay").classList.add("open");
+      }
+      function fecharModal() {
+        $("modal-overlay").classList.remove("open");
+        $("modal-card").innerHTML = "";
+        editandoId = null;
+      }
+      $("modal-overlay").addEventListener("click", function (ev) {
+        if (ev.target === $("modal-overlay")) fecharModal();
+      });
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape" && $("modal-overlay").classList.contains("open")) fecharModal();
+      });
+
+      var CATEGORIAS = ["Moradia", "Alimentação", "Transporte", "Saúde", "Lazer", "Assinaturas", "Educação", "Contas da casa", "Pix", "Outros"];
+      var CATEGORIAS_RECEITA = ["Salário", "Freelance", "Vendas", "Aluguel recebido", "Investimentos", "Pix recebido", "Benefícios", "Outros"];
+
+      function abrirFormConta(conta, naturezaNova) {
+        editandoId = conta ? conta.id : null;
+        var natureza = conta ? (conta.natureza === "receita" ? "receita" : "despesa") : (naturezaNova === "receita" ? "receita" : "despesa");
+        var tipo = conta ? conta.tipo : "fixa";
+        var mesForm = conta && conta.tipo === "unica" ? conta.mes : mesVisivel;
+        var mesInicio = conta && conta.tipo === "parcelada" ? conta.mesInicio : mesVisivel;
+        function opcoesCategorias(nat) {
+          return (nat === "receita" ? CATEGORIAS_RECEITA : CATEGORIAS).map(function (cat) { return '<option value="' + esc(cat) + '">'; }).join("");
+        }
+        var opcoes = opcoesCategorias(natureza);
+        abrirModal(
+          '<h2 id="form-titulo">' + (conta ? (natureza === "receita" ? "Editar receita" : "Editar conta") : (natureza === "receita" ? "Nova receita" : "Nova conta")) + "</h2>"
+          + '<form id="form-conta" novalidate>'
+          + '<div class="tipo-group cols-2" role="radiogroup" aria-label="Despesa ou receita">'
+          + '<label><input type="radio" name="f-natureza" value="despesa"' + (natureza === "despesa" ? " checked" : "") + " />Despesa</label>"
+          + '<label><input type="radio" name="f-natureza" value="receita"' + (natureza === "receita" ? " checked" : "") + " />Receita</label>"
+          + "</div>"
+          + '<div class="field"><label for="f-nome" id="lbl-nome">' + (natureza === "receita" ? "Nome da receita" : "Nome da conta") + "</label>"
+          + '<input id="f-nome" type="text" required value="' + (conta ? esc(conta.nome) : "") + '" placeholder="' + (natureza === "receita" ? "Ex.: Salário, Freelance, Venda…" : "Ex.: Aluguel, Internet, Cartão…") + '" /></div>'
+          + '<div class="tipo-group" role="radiogroup" aria-label="Tipo da conta">'
+          + '<label><input type="radio" name="f-tipo" value="fixa"' + (tipo === "fixa" ? " checked" : "") + " />Fixa</label>"
+          + '<label><input type="radio" name="f-tipo" value="parcelada"' + (tipo === "parcelada" ? " checked" : "") + " />Parcelada</label>"
+          + '<label><input type="radio" name="f-tipo" value="unica"' + (tipo === "unica" ? " checked" : "") + " />Única</label>"
+          + "</div>"
+          + '<div class="form-2col">'
+          + '<div class="field"><label for="f-valor">Valor (R$)</label>'
+          + '<input id="f-valor" type="text" inputmode="decimal" required value="' + (conta ? valorParaInput(Number(conta.valor) || 0) : "") + '" placeholder="0,00" /></div>'
+          + '<div class="field"><label for="f-dia" id="lbl-dia">' + (natureza === "receita" ? "Dia do recebimento" : "Dia do vencimento") + '</label>'
+          + '<input id="f-dia" type="number" min="1" max="31" step="1" required value="' + (conta ? Number(conta.dia) || 10 : 10) + '" /></div>'
+          + "</div>"
+          + '<div class="cond" id="cond-parcelada">'
+          + '<div class="form-2col">'
+          + '<div class="field"><label for="f-parcelas">Número de parcelas</label>'
+          + '<input id="f-parcelas" type="number" min="2" max="120" step="1" value="' + (conta && conta.parcelasTotal ? Number(conta.parcelasTotal) : 10) + '" /></div>'
+          + '<div class="field"><label for="f-mes-inicio">Primeira parcela em</label>'
+          + '<input id="f-mes-inicio" type="month" value="' + esc(mesInicio) + '" /></div>'
+          + "</div></div>"
+          + '<div class="cond" id="cond-unica">'
+          + '<div class="field"><label for="f-mes-unica" id="lbl-mes-unica">' + (natureza === "receita" ? "Mês da receita" : "Mês da conta") + '</label>'
+          + '<input id="f-mes-unica" type="month" value="' + esc(mesForm) + '" /></div>'
+          + "</div>"
+          + '<div class="field"><label for="f-categoria">Categoria</label>'
+          + '<input id="f-categoria" type="text" list="lista-categorias" value="' + (conta ? esc(conta.categoria || "") : "") + '" placeholder="' + (natureza === "receita" ? "Ex.: Salário" : "Ex.: Moradia") + '" />'
+          + '<datalist id="lista-categorias">' + opcoes + "</datalist></div>"
+          + '<div class="field"><label for="f-obs">Observações</label>'
+          + '<textarea id="f-obs" rows="2" placeholder="Opcional">' + (conta ? esc(conta.observacoes || "") : "") + "</textarea></div>"
+          + '<p class="form-error" id="conta-error"></p>'
+          + '<div class="btn-row">'
+          + '<button class="btn btn-primary" type="submit" id="btn-submit-conta">' + (conta ? "Salvar alterações" : (natureza === "receita" ? "Adicionar receita" : "Adicionar conta")) + "</button>"
+          + '<button class="btn btn-ghost" type="button" id="btn-cancelar-form">Cancelar</button>'
+          + "</div></form>"
+        );
+        function atualizarCond() {
+          var t = document.querySelector('input[name="f-tipo"]:checked').value;
+          $("cond-parcelada").classList.toggle("show", t === "parcelada");
+          $("cond-unica").classList.toggle("show", t === "unica");
+        }
+        Array.prototype.forEach.call(document.querySelectorAll('input[name="f-tipo"]'), function (r) {
+          r.addEventListener("change", atualizarCond);
+        });
+        atualizarCond();
+        function atualizarNatureza() {
+          var nat = document.querySelector('input[name="f-natureza"]:checked').value;
+          var ehRec = nat === "receita";
+          $("lbl-nome").textContent = ehRec ? "Nome da receita" : "Nome da conta";
+          $("lbl-dia").textContent = ehRec ? "Dia do recebimento" : "Dia do vencimento";
+          $("lbl-mes-unica").textContent = ehRec ? "Mês da receita" : "Mês da conta";
+          $("f-nome").placeholder = ehRec ? "Ex.: Salário, Freelance, Venda…" : "Ex.: Aluguel, Internet, Cartão…";
+          $("f-categoria").placeholder = ehRec ? "Ex.: Salário" : "Ex.: Moradia";
+          $("lista-categorias").innerHTML = opcoesCategorias(nat);
+          $("form-titulo").textContent = editandoId
+            ? (ehRec ? "Editar receita" : "Editar conta")
+            : (ehRec ? "Nova receita" : "Nova conta");
+          if (!editandoId) $("btn-submit-conta").textContent = ehRec ? "Adicionar receita" : "Adicionar conta";
+        }
+        Array.prototype.forEach.call(document.querySelectorAll('input[name="f-natureza"]'), function (r) {
+          r.addEventListener("change", atualizarNatureza);
+        });
+        $("btn-cancelar-form").addEventListener("click", fecharModal);
+        $("form-conta").addEventListener("submit", salvarConta);
+        setTimeout(function () { var n = $("f-nome"); if (n) n.focus(); }, 30);
+      }
+
+      function salvarConta(ev) {
+        ev.preventDefault();
+        var erro = $("conta-error");
+        erro.classList.remove("show");
+        function falhar(msg) { erro.textContent = msg; erro.classList.add("show"); }
+        var nome = $("f-nome").value.trim();
+        var valor = parseValor($("f-valor").value);
+        var dia = parseInt($("f-dia").value, 10);
+        var tipo = document.querySelector('input[name="f-tipo"]:checked').value;
+        var natureza = document.querySelector('input[name="f-natureza"]:checked').value;
+        var ehRec = natureza === "receita";
+        var substantivo = ehRec ? "receita" : "conta";
+        if (!nome) return falhar("Dê um nome à " + substantivo + ".");
+        if (isNaN(valor) || valor <= 0) return falhar("Informe um valor maior que zero.");
+        if (isNaN(dia) || dia < 1 || dia > 31) return falhar("O dia vai de 1 a 31.");
+        var dados = {
+          nome: nome,
+          valor: valor,
+          dia: dia,
+          tipo: tipo,
+          natureza: natureza,
+          categoria: $("f-categoria").value.trim(),
+          observacoes: $("f-obs").value.trim(),
+          atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        if (tipo === "parcelada") {
+          var total = parseInt($("f-parcelas").value, 10);
+          var inicio = $("f-mes-inicio").value;
+          if (isNaN(total) || total < 2) return falhar("O lançamento parcelado precisa de pelo menos 2 parcelas.");
+          if (!inicio) return falhar("Escolha o mês da primeira parcela.");
+          dados.parcelasTotal = total;
+          dados.mesInicio = inicio;
+        }
+        if (tipo === "unica") {
+          var m = $("f-mes-unica").value;
+          if (!m) return falhar("Escolha o mês da " + substantivo + ".");
+          dados.mes = m;
+        }
+        var prom;
+        if (editandoId) {
+          var original = null;
+          contas.forEach(function (c) { if (c.id === editandoId) original = c; });
+          if (original && original.criadoEm) dados.criadoEm = original.criadoEm;
+          prom = db.collection("contas").doc(editandoId).set(dados);
+        } else {
+          dados.criadoEm = firebase.firestore.FieldValue.serverTimestamp();
+          prom = db.collection("contas").add(dados);
+        }
+        prom.then(function () {
+          fecharModal();
+          toast(editandoId ? (ehRec ? "Receita atualizada." : "Conta atualizada.") : (ehRec ? "Receita adicionada." : "Conta adicionada."));
+        }).catch(function (e) {
+          falhar("Erro ao salvar: " + e.message);
+        });
+      }
+
+      function confirmarApagar(conta) {
+        var ehRec = conta.natureza === "receita";
+        var substantivo = ehRec ? "receita" : "conta";
+        abrirModal(
+          "<h2>Apagar esta " + substantivo + "?</h2>"
+          + '<p style="margin:0 0 6px"><strong>' + esc(conta.nome) + "</strong> — " + fmtBRL.format(Number(conta.valor) || 0) + "</p>"
+          + '<p style="margin:0 0 18px;color:var(--ink-2)">' + (ehRec ? "A receita" : "A conta") + ' e todas as marcações dela serão removidas da base compartilhada, em todos os navegadores.</p>'
+          + '<div class="btn-row">'
+          + '<button class="btn btn-danger" type="button" id="btn-confirmar-apagar">Apagar ' + substantivo + '</button>'
+          + '<button class="btn btn-ghost" type="button" id="btn-cancelar-apagar">Cancelar</button>'
+          + "</div>"
+        );
+        $("btn-cancelar-apagar").addEventListener("click", fecharModal);
+        $("btn-confirmar-apagar").addEventListener("click", function () {
+          var batch = db.batch();
+          batch.delete(db.collection("contas").doc(conta.id));
+          db.collection("pagamentos").where("contaId", "==", conta.id).get()
+            .then(function (snap) {
+              snap.forEach(function (doc) { batch.delete(doc.ref); });
+              return batch.commit();
+            })
+            .then(function () { fecharModal(); toast(ehRec ? "Receita apagada." : "Conta apagada."); })
+            .catch(function (e) { toast("Erro ao apagar: " + e.message); });
+        });
+      }
+
+      $("btn-new").addEventListener("click", function () { abrirFormConta(null); });
+      $("btn-new-empty").addEventListener("click", function () { abrirFormConta(null); });
+      $("btn-new-receita").addEventListener("click", function () { abrirFormConta(null, "receita"); });
+      $("btn-new-receita-empty").addEventListener("click", function () { abrirFormConta(null, "receita"); });
+
+      /* ================= boot ================= */
+      (function boot() {
+        var cfg = lerConfigSalva();
+        if (!cfg) {
+          preencherFormConfig(null);
+          mostrarView("config");
+          return;
+        }
+        mostrarView("lock");
+        mostrarLockEstado("loading");
+        if (typeof firebase === "undefined" || !firebase.initializeApp) {
+          $("lock-error-text").textContent = "A biblioteca do Firebase não carregou. Confira sua conexão com a internet e tente de novo.";
+          mostrarLockEstado("error");
+          return;
+        }
+        try {
+          firebase.initializeApp(cfg);
+          db = firebase.firestore();
+        } catch (e) {
+          $("lock-error-text").textContent = "A configuração do Firebase parece inválida: " + e.message;
+          mostrarLockEstado("error");
+          return;
+        }
+        db.doc("meta/painel").get().then(function (snap) {
+          if (snap.exists && snap.data() && snap.data().senhaHash) {
+            senhaHashSalva = snap.data().senhaHash;
+            modoSenha = "enter";
+          } else {
+            senhaHashSalva = null;
+            modoSenha = "create";
+          }
+          prepararFormSenha();
+        }).catch(function (e) {
+          $("lock-error-text").textContent = "Não foi possível falar com o Firestore (" + (e.code || e.message) + "). Confira se o Firestore Database foi criado no projeto, se as regras foram publicadas e se a configuração colada é a deste projeto.";
+          mostrarLockEstado("error");
+        });
+      })();
+    </script>
+  </body>
+</html>
