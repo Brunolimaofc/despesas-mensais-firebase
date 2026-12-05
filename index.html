@@ -297,6 +297,18 @@
       .lock-card h1 { font-size: 21px; font-weight: 700; }
       .lock-card .lock-sub { color: var(--ink-2); font-size: 14.5px; margin: 8px 0 20px; }
       .lock-card .field { text-align: left; }
+      .lock-remember {
+        display: flex; align-items: center; gap: 8px;
+        margin: 0 0 16px 2px;
+        font-size: 14px; font-weight: 500; color: var(--ink-2);
+        cursor: pointer; text-align: left;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .lock-remember input {
+        width: 17px; height: 17px; flex: none; margin: 0;
+        accent-color: var(--brand);
+        cursor: pointer;
+      }
       .lock-card .btn { width: 100%; }
       .lock-alt { margin-top: 18px; }
       .lock-share {
@@ -776,6 +788,10 @@
               <label for="lock-pass2">Repita a senha</label>
               <input id="lock-pass2" type="password" autocomplete="new-password" />
             </div>
+            <label class="lock-remember" for="lock-remember">
+              <input id="lock-remember" type="checkbox" />
+              Lembrar login
+            </label>
             <p class="form-error" id="lock-form-error"></p>
             <button class="btn btn-primary" type="submit" id="lock-submit">Entrar</button>
             <div>
@@ -1179,6 +1195,22 @@
         return Promise.resolve(hashSimples(entrada));
       }
 
+      /* ---------- lembrar login (só neste aparelho/navegador) ---------- */
+      var REMEMBER_KEY = "dmf.rememberedUnlock";
+      function lerDesbloqueioLembrado() {
+        try { return localStorage.getItem(REMEMBER_KEY); } catch (e) { return null; }
+      }
+      function guardarDesbloqueioLembrado(hash) {
+        try { if (hash) localStorage.setItem(REMEMBER_KEY, hash); } catch (e) {}
+      }
+      function esquecerDesbloqueioLembrado() {
+        try { localStorage.removeItem(REMEMBER_KEY); } catch (e) {}
+      }
+      function aplicarPreferenciaLembrar(hash) {
+        var cb = $("lock-remember");
+        if (cb && cb.checked) guardarDesbloqueioLembrado(hash);
+        else esquecerDesbloqueioLembrado();
+      }
       function mostrarLockEstado(estado) {
         $("lock-loading").hidden = estado !== "loading";
         $("lock-error").hidden = estado !== "error";
@@ -1228,6 +1260,7 @@
               atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
             }).then(function () {
               senhaHashSalva = h;
+              aplicarPreferenciaLembrar(h);
               desbloquear();
             });
           }).catch(function () {
@@ -1236,8 +1269,10 @@
           });
         } else {
           hashSenha(senha, cfg.projectId).then(function (h) {
-            if (h === senhaHashSalva) desbloquear();
-            else {
+            if (h === senhaHashSalva) {
+              aplicarPreferenciaLembrar(h);
+              desbloquear();
+            } else {
               erro.textContent = "Senha incorreta.";
               erro.classList.add("show");
               $("lock-pass").value = "";
@@ -1295,6 +1330,9 @@
       }
       $("btn-lock-now").addEventListener("click", function () {
         desbloqueado = false;
+        esquecerDesbloqueioLembrado();
+        var cb = $("lock-remember");
+        if (cb) cb.checked = false;
         modoSenha = senhaHashSalva ? "enter" : "create";
         prepararFormSenha();
         mostrarView("lock");
@@ -2570,7 +2608,12 @@
             senhaHashSalva = null;
             modoSenha = "create";
           }
-          prepararFormSenha();
+          if (senhaHashSalva && lerDesbloqueioLembrado() === senhaHashSalva) {
+            desbloquear();
+          } else {
+            if (lerDesbloqueioLembrado()) esquecerDesbloqueioLembrado();
+            prepararFormSenha();
+          }
         }).catch(function (e) {
           $("lock-error-text").textContent = "Não foi possível falar com o Firestore (" + (e.code || e.message) + "). Confira sua conexão e tente de novo.";
           mostrarLockEstado("error");
