@@ -8,6 +8,21 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 64 — 06/12/2026 — revisão das regras do Firestore: leitura só para quem usa o painel, pedidos como mapa e validações — commit `ea44c19f` (painel)
+- Solicitações: "revisa as regras do aplicativo de financeiro também" e "Sim, corrige tudo"
+- A revisão encontrou 2 falhas graves, 5 importantes e 7 menores nas regras. Correções aplicadas:
+  - Leitura restrita: só dono, membros aprovados e o usuário de automação leem contas, pagamentos, avisos e orçamentos — antes qualquer conta Google logada lia tudo, mesmo parada na tela "Aguardando liberação". A leitura de meta/acesso continua aberta para qualquer usuário Google, porque a tela de espera precisa dela para entrar sozinha quando o dono libera.
+  - Pedidos de acesso migrados de lista para mapa por uid (no código do painel e nas regras): agora quem está aguardando só consegue mexer no próprio pedido — antes qualquer usuário Google podia reescrever a lista inteira de pedidos. A lista "Pedidos de acesso" e a tela de espera leem o mapa; a leitura continua aceitando a lista antiga. Hoje os pedidos estão vazios, então não houve dados para migrar.
+  - Pagamentos: só quem pode mexer na conta (dono, conta compartilhada ou conta sem dono) pode marcar, desmarcar ou apagar o pagamento dela — antes qualquer membro podia alterar o pagamento da conta privada de outro.
+  - Contas: só o dono da conta pode mudar o "compartilhada" dela — antes um membro podia descompartilhar a conta do outro pela API e ela sumia da aba Compartilhadas de todo mundo. Editar valor e dia de conta compartilhada continua permitido para os membros, como já era na tela.
+  - Avisos: só quem pode mexer na conta pode sinalizar ou cancelar o aviso dela.
+  - Contas novas passam por validação nas regras (nome, valor maior que zero, dia 1–31, tipo fixa/parcelada/unica, natureza despesa/receita) — antes a API aceitava valor negativo ou tipo inválido e bagunçava os totais. O caminho do cron de Pix mantém as checagens próprias e não passa por essa validação.
+  - Criação do acesso passa a exigir membros como mapa e pedidos como mapa.
+  - Coleção de orçamentos (recurso removido, vazia) sem regra — leitura e escrita negadas por padrão.
+  - Tratamento legado de `convidados` removido do painel e das regras: membros só pelo mapa por uid. `convidados` estava vazio e todas as chaves de membros são uids, então ninguém perdeu acesso.
+  - Re-login do dono com uid novo: as regras passam a permitir atualizar donoUid/donoNome para quem tem o e-mail do dono, em vez de negar em silêncio.
+- Regras publicadas no console em 06/12/2026 (versão nova no histórico). O painel (commit `ea44c19f`) traz só as mudanças de código (pedidos como mapa e remoção de `convidados`); textos, cores e layout não mudaram.
+
 ## Build 63 — 05/12/2026 — destaque do "Falta pagar" acompanha só o conteúdo — commit `3b8298e3`
 - Solicitação: "O destaque do fundo do valor Falta pagar ficou fora" (com foto do resumo)
 - O fundo dourado do valor "Falta pagar" ocupava a coluna inteira e sobrava espaço vazio à direita do valor, encostando no "Vencidas". Agora o botão do resumo encolhe até o tamanho do conteúdo (justify-self: start, width: fit-content), então o destaque envolve só o rótulo e o valor, com o espaçamento normal ao redor. A mesma correção vale para o fundo de hover e de seleção de qualquer valor do resumo. Nada mais foi alterado.
