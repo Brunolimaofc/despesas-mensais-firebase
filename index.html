@@ -73,6 +73,12 @@
         --warn-soft: #f8eed3;
         --bill-despesa: #fdf0ee;
         --bill-receita: #ecf6ef;
+        --avisada-bg: #fadbd5;
+        --avisada-border: #cf3527;
+        --avisada-glow: rgba(207, 53, 39, 0.30);
+        --avisada-btn: #b3372a;
+        --avisada-btn-hover: #93291e;
+        --avisada-btn-ink: #ffffff;
         --dots: rgba(16, 42, 74, 0.10);
         --chip: #e7edf4;
         --shadow: 0 10px 30px rgba(13, 28, 48, 0.12);
@@ -104,6 +110,12 @@
         --warn-soft: #2b2108;
         --bill-despesa: #3d1712;
         --bill-receita: #11301d;
+        --avisada-bg: #5c1d12;
+        --avisada-border: #ff6b5e;
+        --avisada-glow: rgba(255, 107, 94, 0.38);
+        --avisada-btn: #cf3527;
+        --avisada-btn-hover: #e0523d;
+        --avisada-btn-ink: #ffffff;
         --dots: rgba(255, 255, 255, 0.17);
         --chip: #000000;
         --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
@@ -907,6 +919,21 @@
       .bill.is-selected { background: color-mix(in srgb, var(--brand) 9%, var(--surface)); }
       .bill.is-paid { opacity: 0.62; }
       .bill.is-overdue { border-color: var(--danger); }
+      /* conta avisada: foco vermelho forte por cima do tom leve de despesa/receita,
+         enquanto o aviso estiver ativo (some junto quando o aviso é cancelado) */
+      .bill.is-avisada {
+        background: var(--avisada-bg);
+        border-color: var(--avisada-border);
+        box-shadow: 0 0 0 1px var(--avisada-border), 0 6px 20px var(--avisada-glow);
+      }
+      /* pulso do destaque vermelho: o brilho respira para a conta ser vista de longe */
+      @keyframes avisada-pulse {
+        0%, 100% { box-shadow: 0 0 0 1px var(--avisada-border), 0 6px 20px var(--avisada-glow); }
+        50% { box-shadow: 0 0 0 2px var(--avisada-border), 0 6px 28px var(--avisada-glow), 0 0 0 7px color-mix(in srgb, var(--avisada-border) 16%, transparent); }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .bill.is-avisada { animation: avisada-pulse 1.6s ease-in-out infinite; }
+      }
       .paytoggle {
         width: 40px; height: 40px; flex: none;
         border-radius: 999px;
@@ -961,9 +988,9 @@
       }
       .bill-actions .btn-avisar svg { width: 15px; height: 15px; }
       .bill-actions .btn-avisar:hover { background: var(--brand-soft); color: var(--brand); border-color: var(--brand); }
-      .bill-actions .btn-avisar.is-avisada { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
-      .bill-actions .btn-avisar.is-avisada:hover { background: var(--brand-strong); color: var(--on-brand); }
-      .chip-aviso { background: var(--brand); color: var(--on-brand); }
+      .bill-actions .btn-avisar.is-avisada { background: var(--avisada-btn); border-color: var(--avisada-btn); color: var(--avisada-btn-ink); box-shadow: 0 4px 14px var(--avisada-glow); }
+      .bill-actions .btn-avisar.is-avisada:hover { background: var(--avisada-btn-hover); border-color: var(--avisada-btn-hover); color: var(--avisada-btn-ink); }
+      .chip-aviso { background: var(--avisada-btn); color: var(--avisada-btn-ink); }
 
       .empty {
         text-align: center;
@@ -2762,7 +2789,7 @@
           + '<button type="button" data-act="edit" aria-label="' + (oc.receita ? "Editar receita" : "Editar conta") + '" title="Editar">' + ICON_EDIT + "</button>"
           + '<button type="button" class="del" data-act="del" aria-label="' + (oc.receita ? "Apagar receita" : "Apagar conta") + '" title="Apagar">' + ICON_TRASH + "</button>"
           + "</div>";
-        return '<li class="bill' + (oc.pago ? " is-paid" : "") + (oc.atrasada ? " is-overdue" : "") + (oc.proxima ? " is-due-soon" : "") + (oc.receita ? " is-receita" : "") + (selecionado ? " is-selected" : "") + '" data-id="' + esc(c.id) + '">'
+        return '<li class="bill' + (oc.pago ? " is-paid" : "") + (oc.atrasada ? " is-overdue" : "") + (oc.proxima ? " is-due-soon" : "") + (oc.receita ? " is-receita" : "") + (oc.aviso ? " is-avisada" : "") + (selecionado ? " is-selected" : "") + '" data-id="' + esc(c.id) + '">'
           + botaoEsquerdo
           + '<div class="bill-main"><div class="bill-top"><span class="bill-name">' + esc(c.nome) + "</span>" + chips + "</div>"
           + '<div class="bill-meta">' + meta.join(" • ") + "</div>"
