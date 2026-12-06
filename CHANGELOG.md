@@ -8,6 +8,10 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 59 — 05/12/2026 — ênfase do formulário segue a natureza (despesa vermelho, receita verde) — commit `a16b6a27`
+- Solicitação: "quando estiver adicionando e for despesa fiquei vermelho em ênfase ao invés do verde" (com foto do formulário de editar conta)
+- No formulário de adicionar/editar conta, a ênfase agora acompanha a natureza escolhida: com "Despesa" selecionado, o botão Despesa, o tipo selecionado (Fixa, Parcelada ou Única) e o botão Salvar/Adicionar ficam vermelhos; com "Receita" selecionado, ficam verdes. A cor troca na hora ao alternar entre Despesa e Receita, nos dois temas. Nada mais mudou.
+
 ## Build 58 — 05/12/2026 — efeitos mais visíveis no tema escuro — commit `66c69c71`
 - Solicitação: "No tema escuro quase não se vê os efeitos"
 - No tema escuro, a grade de pontinhos do fundo passou de 7% para 17% de opacidade e com pontinhos um pouco maiores (1,35px), aparecendo de verdade sobre o preto; as contas a pagar ganharam um vermelho leve mais presente (#3d1712) e as receitas um verde leve mais presente (#11301d) na lista. O tema claro não foi tocado e nenhum comportamento mudou.
