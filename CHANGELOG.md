@@ -8,6 +8,10 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 62 — 05/12/2026 — linha da conta avisada no painel de avisos também pulsa em vermelho — commit `e75fc4ea`
+- Solicitações: "A notificação da conta avisa não pulsa na tela" e "Ela fica ali parada sem o pulso" (com foto do painel "Avisos de vencimento")
+- A linha da conta avisada no painel "Avisos de vencimento" (grupo "Contas avisadas") agora tem o mesmo foco vermelho pulsante da conta avisada na lista: fundo vermelho, borda vermelha, brilho e o pulso forte de 1,3s sempre ativo. O texto de vencimento e o botão "Cancelar aviso" da linha também ficaram vermelhos, combinando com o destaque. Vale nos temas claro e escuro; nada mais foi alterado.
+
 ## Build 61 — 05/12/2026 — pulso da conta avisada sempre ativo e mais forte — commit `56c6b020`
 - Solicitação: "Falta o pulso"
 - Causa: a animação do pulso só era aplicada quando o aparelho NÃO estava em modo de movimento reduzido — com essa configuração ligada, o pulso nunca aparecia. Corrigido: o pulso agora roda sempre, independente da configuração do aparelho (como os demais pulsos do painel), e ficou bem mais forte — a borda vermelha engrossa de 2px para 4px no pico, o brilho vermelho fica maior e mais intenso e um anel vermelho se expande ao redor da conta, num ciclo mais rápido (1,3s). Nada mais foi alterado.
