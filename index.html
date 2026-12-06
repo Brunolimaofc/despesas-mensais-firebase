@@ -1764,7 +1764,7 @@
       var mesVisivel = mesAtualStr();
       var auth = null;               // Firebase Authentication
       var usuarioAtual = null;       // { uid, nome, email } de quem está logado
-      var acessoPainel = null;       // doc meta/acesso: { donoUid, donoNome, donoEmail, membros: { "<uid>": { email, uid, nome } }, pedidos: [{ email, uid, nome }] }
+      var acessoPainel = null;       // doc meta/acesso: { donoUid, donoNome, donoEmail, membros: { "<uid>": { email, uid, nome } }, pedidos: { "<uid>": { email, uid, nome } } }
       var acessoOuvinteAtivo = false; // escuta do meta/acesso (pedidos novos / liberação)
       var editandoId = null;
       var filtroDono = "geral";      // aba ativa: "geral" (só as minhas) | "compartilhadas"
@@ -1777,11 +1777,9 @@
          "aguardando liberação" até o dono liberar ou negar o pedido
          dentro do próprio painel (menu "..."). Quem é liberado entra
          como membro: vê só as próprias contas em "Geral" e as
-         compartilhadas em "Compartilhadas". A lista antiga
-         "convidados" é lida como membros, para não perder quem já
-         tinha acesso. A sessão fica no navegador (persistência padrão
-         do Firebase Auth) e o onAuthStateChanged troca a tela de
-         login pelo painel. */
+         compartilhadas em "Compartilhadas". A sessão fica no
+         navegador (persistência padrão do Firebase Auth) e o
+         onAuthStateChanged troca a tela de login pelo painel. */
       function mostrarLockEstado(estado) {
         $("lock-loading").hidden = estado !== "loading";
         $("lock-error").hidden = estado !== "error";
@@ -1791,15 +1789,15 @@
       function souDono() {
         return !!(usuarioAtual && acessoPainel && acessoPainel.donoUid && acessoPainel.donoUid === usuarioAtual.uid);
       }
-      /* lista de membros do painel: junta "membros" (novo, mapa por uid) e
-         "convidados" (legado) sem duplicar por e-mail/uid.
+      /* lista de membros do painel: lê "membros" (mapa por uid)
+         sem duplicar por e-mail/uid.
          Aceita membros como mapa { uid: { email, uid, nome } } e também
          a forma antiga em lista de mapas. */
       function membrosDoPainel() {
         if (!acessoPainel) return [];
         var vistos = {};
         var lista = [];
-        var fontes = [acessoPainel.membros, acessoPainel.convidados];
+        var fontes = [acessoPainel.membros];
         fontes.forEach(function (fonte) {
           if (!fonte) return;
           var itens = [];
@@ -1842,7 +1840,10 @@
          { "<uid>": { email, uid, nome } }. Se vier como lista de mapas
          (forma antiga), normaliza para mapa com chave uid (ou e-mail
          em minúsculas quando não há uid). Se já for mapa, mantém.
-         Se não existir, mapa vazio. */
+         Se não existir, mapa vazio.
+         pedidos segue a mesma regra: mapa por uid; se vier como lista
+         (forma antiga), normaliza para mapa por uid. As escritas são
+         sempre no formato de mapa. */
       function lerAcesso(d) {
         d = d || {};
         var membrosMapa = {};
@@ -1858,22 +1859,36 @@
         } else {
           membrosMapa = {};
         }
+        var pedidosMapa = {};
+        if (Array.isArray(d.pedidos)) {
+          d.pedidos.forEach(function (pd) {
+            if (!pd) return;
+            var chavePedido = pd.uid || ((pd.email || "").toLowerCase());
+            if (!chavePedido) return;
+            pedidosMapa[chavePedido] = { email: (pd.email || "").toLowerCase(), uid: pd.uid || null, nome: pd.nome || "" };
+          });
+        } else if (d.pedidos && typeof d.pedidos === "object") {
+          pedidosMapa = d.pedidos;
+        } else {
+          pedidosMapa = {};
+        }
         return {
           donoUid: d.donoUid || null,
           donoNome: d.donoNome || "",
           donoEmail: (d.donoEmail || "").toLowerCase(),
           membros: membrosMapa,
-          convidados: Array.isArray(d.convidados) ? d.convidados : [],
-          pedidos: Array.isArray(d.pedidos) ? d.pedidos : []
+          pedidos: pedidosMapa
         };
       }
-      /* esta conta (uid/e-mail) já é membro liberado do painel? */
-      function ehMembroLiberado(uid, email) {
-        email = (email || "").toLowerCase();
+      /* esta conta (uid) já é membro liberado do painel?
+         Só vale o uid presente no mapa de membros — é o único
+         caminho que as regras do Firestore reconhecem. */
+      function ehMembroLiberado(uid) {
+        if (!uid) return false;
         var membros = membrosDoPainel();
         for (var i = 0; i < membros.length; i++) {
           var m = membros[i];
-          if (m && ((uid && m.uid === uid) || (email && (m.email || "").toLowerCase() === email))) return true;
+          if (m && m.uid === uid) return true;
         }
         return false;
       }
@@ -1890,14 +1905,13 @@
         var nome = user.displayName || "";
         return ref.get().then(function (snap) {
           if (!snap.exists) {
-            var novo = { donoUid: user.uid, donoNome: nome, donoEmail: email, membros: {}, convidados: [], pedidos: [] };
+            var novo = { donoUid: user.uid, donoNome: nome, donoEmail: email, membros: {}, pedidos: {} };
             return ref.set({
               donoUid: novo.donoUid,
               donoNome: novo.donoNome,
               donoEmail: novo.donoEmail,
               membros: {},
-              convidados: [],
-              pedidos: [],
+              pedidos: {},
               criadoEm: firebase.firestore.FieldValue.serverTimestamp()
             }).then(function () { acessoPainel = novo; return "dono"; });
           }
@@ -1910,66 +1924,41 @@
             }
             return "dono";
           }
-          /* membro já liberado: procura pelo e-mail ou pelo uid.
-             membros é mapa por uid; convidados é lista legada. */
-          var listas = [acessoPainel.membros, acessoPainel.convidados];
-          for (var li = 0; li < listas.length; li++) {
-            var lista = listas[li];
-            if (!lista) continue;
-            var entradas = [];
-            if (Array.isArray(lista)) {
-              for (var ai = 0; ai < lista.length; ai++) entradas.push({ chave: ai, valor: lista[ai] });
-            } else if (typeof lista === "object") {
-              var chavesMapa = Object.keys(lista);
-              for (var mi = 0; mi < chavesMapa.length; mi++) entradas.push({ chave: chavesMapa[mi], valor: lista[chavesMapa[mi]] });
-            }
-            for (var i = 0; i < entradas.length; i++) {
-              var mb = entradas[i].valor;
-              var chaveEntrada = entradas[i].chave;
-              if (mb && (((mb.email || "").toLowerCase() === email && email) || (mb.uid && mb.uid === user.uid) || (li === 0 && chaveEntrada === user.uid))) {
-                if (mb.uid !== user.uid || (nome && mb.nome !== nome) || (email && (mb.email || "").toLowerCase() !== email)) {
-                  mb.uid = user.uid;
-                  if (nome) mb.nome = nome;
-                  if (email) mb.email = email;
-                  var upd = {};
-                  if (li === 0) {
-                    /* mapa: se a chave antiga não é o uid, re-chaveia */
-                    if (chaveEntrada !== user.uid) {
-                      delete lista[chaveEntrada];
-                      lista[user.uid] = mb;
-                    } else {
-                      lista[chaveEntrada] = mb;
-                    }
-                    upd.membros = lista;
-                  } else {
-                    upd.convidados = lista;
-                  }
-                  ref.update(upd).catch(function () {});
+          /* membro já liberado: procura pelo uid no mapa de membros
+             (pela chave do mapa ou pelo uid guardado no valor). */
+          var membrosMapa = acessoPainel.membros || {};
+          var chavesMembros = Object.keys(membrosMapa);
+          for (var mi = 0; mi < chavesMembros.length; mi++) {
+            var chaveEntrada = chavesMembros[mi];
+            var mb = membrosMapa[chaveEntrada];
+            if (mb && (chaveEntrada === user.uid || (mb.uid && mb.uid === user.uid))) {
+              if (mb.uid !== user.uid || (nome && mb.nome !== nome) || (email && (mb.email || "").toLowerCase() !== email)) {
+                mb.uid = user.uid;
+                if (nome) mb.nome = nome;
+                if (email) mb.email = email;
+                /* mapa: se a chave antiga não é o uid, re-chaveia */
+                if (chaveEntrada !== user.uid) {
+                  delete membrosMapa[chaveEntrada];
+                  membrosMapa[user.uid] = mb;
+                } else {
+                  membrosMapa[chaveEntrada] = mb;
                 }
-                return "membro";
+                ref.update({ membros: membrosMapa }).catch(function () {});
               }
+              return "membro";
             }
           }
           /* ainda não liberada: registra (ou atualiza) o pedido de
-             acesso e NÃO entra — fica aguardando o dono decidir */
-          var pedidos = acessoPainel.pedidos;
-          var achouPedido = false;
-          for (var p = 0; p < pedidos.length; p++) {
-            var pd = pedidos[p];
-            if (pd && (((pd.email || "").toLowerCase() === email && email) || (pd.uid && pd.uid === user.uid))) {
-              achouPedido = true;
-              if (pd.uid !== user.uid || (nome && pd.nome !== nome) || (email && (pd.email || "").toLowerCase() !== email)) {
-                pd.uid = user.uid;
-                if (nome) pd.nome = nome;
-                if (email) pd.email = email;
-                ref.update({ pedidos: pedidos }).catch(function () {});
-              }
-              break;
-            }
-          }
-          if (!achouPedido) {
-            pedidos.push({ email: email, uid: user.uid, nome: nome });
-            ref.update({ pedidos: pedidos }).catch(function () {});
+             acesso no mapa por uid, com update de campo pontilhado
+             (só o próprio pedido é escrito), e NÃO entra — fica
+             aguardando o dono decidir */
+          var pedidoAtual = acessoPainel.pedidos[user.uid];
+          if (!pedidoAtual || pedidoAtual.uid !== user.uid || (nome && pedidoAtual.nome !== nome) || (email && (pedidoAtual.email || "").toLowerCase() !== email)) {
+            var novoPedido = { email: email, uid: user.uid, nome: nome };
+            acessoPainel.pedidos[user.uid] = novoPedido;
+            var updPedido = {};
+            updPedido["pedidos." + user.uid] = novoPedido;
+            ref.update(updPedido).catch(function () {});
           }
           return "pendente";
         });
@@ -1987,7 +1976,7 @@
             if (souDono()) { renderPedidos(); renderUsuariosPermitidos(); }
             return;
           }
-          var liberado = (usuarioAtual.email && usuarioAtual.email === acessoPainel.donoEmail) || ehMembroLiberado(usuarioAtual.uid, usuarioAtual.email);
+          var liberado = (usuarioAtual.email && usuarioAtual.email === acessoPainel.donoEmail) || ehMembroLiberado(usuarioAtual.uid);
           if (liberado) {
             atualizarMenuUsuario();
             desbloquear();
@@ -2076,9 +2065,11 @@
         var ul = $("pedido-list");
         var vazio = $("pedidos-empty");
         if (!ul || !acessoPainel) return;
-        var pedidos = acessoPainel.pedidos || [];
-        if (vazio) vazio.hidden = pedidos.length > 0;
-        ul.innerHTML = pedidos.map(function (pd, idx) {
+        var pedidosMapa = acessoPainel.pedidos || {};
+        var chavesPedidos = Object.keys(pedidosMapa);
+        if (vazio) vazio.hidden = chavesPedidos.length > 0;
+        ul.innerHTML = chavesPedidos.map(function (chavePedido, idx) {
+          var pd = pedidosMapa[chavePedido] || {};
           var nome = pd.nome || pd.email || "Conta Google";
           return "<li class=\"pedido-item\">"
             + "<span class=\"pedido-nome\">" + esc(nome) + "</span>"
@@ -2160,18 +2151,6 @@
         if (alvoUid) delete acessoPainel.membros[alvoUid];
         if (alvoEmail) delete acessoPainel.membros[alvoEmail];
         var upd = { membros: acessoPainel.membros };
-        /* membro que só existia na lista legada "convidados" também sai
-           dela, senão continuaria liberado pela leitura antiga */
-        if (Array.isArray(acessoPainel.convidados) && acessoPainel.convidados.length) {
-          var convidadosAntes = acessoPainel.convidados.length;
-          acessoPainel.convidados = acessoPainel.convidados.filter(function (cv) {
-            if (!cv) return false;
-            if (alvoUid && cv.uid === alvoUid) return false;
-            if (alvoEmail && (cv.email || "").toLowerCase() === alvoEmail) return false;
-            return true;
-          });
-          if (acessoPainel.convidados.length !== convidadosAntes) upd.convidados = acessoPainel.convidados;
-        }
         renderUsuariosPermitidos();
         db.doc("meta/acesso").update(upd).then(function () {
           toast("Acesso removido de " + (alvo.nome || alvo.email || "o membro") + ". Se a pessoa entrar de novo, ela volta para a tela de aguardando liberação.");
@@ -2186,15 +2165,20 @@
         var btn = ev.target && ev.target.closest ? ev.target.closest("[data-pedido-acao]") : null;
         if (!btn || !acessoPainel || !souDono()) return;
         var idx = Number(btn.getAttribute("data-pedido-idx"));
-        var pedidos = acessoPainel.pedidos || [];
-        var pd = pedidos[idx];
+        var pedidosMapa = acessoPainel.pedidos || {};
+        var chavesPedidos = Object.keys(pedidosMapa);
+        var chavePedido = chavesPedidos[idx];
+        var pd = chavePedido ? pedidosMapa[chavePedido] : null;
         if (!pd) return;
         var acao = btn.getAttribute("data-pedido-acao");
-        pedidos.splice(idx, 1);
-        var upd = { pedidos: pedidos };
+        /* pedidos é MAPA por uid: apaga só o campo do pedido decidido,
+           com FieldValue.delete no campo pontilhado */
+        var upd = {};
+        upd["pedidos." + chavePedido] = firebase.firestore.FieldValue.delete();
+        delete acessoPainel.pedidos[chavePedido];
         var msg;
         if (acao === "liberar") {
-          if (!ehMembroLiberado(pd.uid, pd.email)) {
+          if (!ehMembroLiberado(pd.uid)) {
             /* membros é MAPA por uid: { "<uid>": { email, uid, nome } }.
                Sem uid, usa o e-mail em minúsculas como chave. */
             if (!acessoPainel.membros || typeof acessoPainel.membros !== "object" || Array.isArray(acessoPainel.membros)) {
