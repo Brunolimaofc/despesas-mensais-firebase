@@ -666,18 +666,27 @@
       .alerts-group.g-overdue > h3 { color: var(--danger); }
       .alerts-group.g-soon > h3 { color: var(--warn); }
       .alerts-group.g-avisos > h3 { color: var(--brand); }
-      .alert-row.is-aviso { background: var(--brand-soft); flex-wrap: wrap; }
-      .alert-row.is-aviso .alert-when { color: var(--brand); font-weight: 600; }
+      /* conta avisada no painel de avisos: o mesmo foco vermelho pulsante da
+         conta avisada na lista — fundo vermelho, borda vermelha e o pulso
+         forte (avisada-pulse) sempre ativo, para ser vista de longe */
+      .alert-row.is-aviso {
+        background: var(--avisada-bg);
+        border: 1px solid var(--avisada-border);
+        box-shadow: 0 0 0 1px var(--avisada-border), 0 6px 20px var(--avisada-glow);
+        flex-wrap: wrap;
+        animation: avisada-pulse 1.3s ease-in-out infinite;
+      }
+      .alert-row.is-aviso .alert-when { color: var(--avisada-border); font-weight: 600; }
       .alert-unflag {
         flex: none;
         min-height: 32px;
         padding: 5px 10px;
-        border: 1px solid var(--brand); border-radius: 8px;
+        border: 1px solid var(--avisada-btn); border-radius: 8px;
         background: transparent;
-        color: var(--brand);
+        color: var(--avisada-btn);
         font-weight: 600; font-size: 12.5px;
       }
-      .alert-unflag:hover { background: var(--brand); color: var(--on-brand); }
+      .alert-unflag:hover { background: var(--avisada-btn-hover); border-color: var(--avisada-btn-hover); color: var(--avisada-btn-ink); }
       .alert-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
       .alert-row {
         display: flex; align-items: center; gap: 10px;
