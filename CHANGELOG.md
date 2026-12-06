@@ -8,6 +8,10 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 61 — 05/12/2026 — pulso da conta avisada sempre ativo e mais forte — commit `56c6b020`
+- Solicitação: "Falta o pulso"
+- Causa: a animação do pulso só era aplicada quando o aparelho NÃO estava em modo de movimento reduzido — com essa configuração ligada, o pulso nunca aparecia. Corrigido: o pulso agora roda sempre, independente da configuração do aparelho (como os demais pulsos do painel), e ficou bem mais forte — a borda vermelha engrossa de 2px para 4px no pico, o brilho vermelho fica maior e mais intenso e um anel vermelho se expande ao redor da conta, num ciclo mais rápido (1,3s). Nada mais foi alterado.
+
 ## Build 60 — 05/12/2026 — conta avisada com foco vermelho pulsante — commit `4834db30`
 - Solicitações: "Quando eu mandar um aviso que ele fique com foco no vermelho, pra se mais visto" e "Tipo ela fica com um pulso nela pra ele vista"
 - Enquanto o aviso estiver ativo, a linha inteira da conta na lista ganha foco vermelho forte: fundo vermelho bem presente, borda vermelha e brilho/sombra vermelha que pulsa (o destaque "respira" para ser visto de longe; quem prefere menos movimento no aparelho não vê o pulso, só o vermelho fixo). O destaque fica por cima do tom leve de despesa ou receita, vale nos temas claro e escuro, e o botão "Avisada" e o selo "Avisada por…" também ficaram vermelhos em vez de verde. Quando o aviso é cancelado, a conta volta ao normal na hora. Nada mais mudou.
