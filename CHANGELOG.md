@@ -8,6 +8,10 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 58 — 05/12/2026 — efeitos mais visíveis no tema escuro — commit `66c69c71`
+- Solicitação: "No tema escuro quase não se vê os efeitos"
+- No tema escuro, a grade de pontinhos do fundo passou de 7% para 17% de opacidade e com pontinhos um pouco maiores (1,35px), aparecendo de verdade sobre o preto; as contas a pagar ganharam um vermelho leve mais presente (#3d1712) e as receitas um verde leve mais presente (#11301d) na lista. O tema claro não foi tocado e nenhum comportamento mudou.
+
 ## Build 57 — 05/12/2026 — fundo de pontos estilo folha de edição, login mais bonito e carregamento moderno — commit `01cc089c` (junto com o 56)
 - Solicitação: "Coloca estilo efeito de pontos no painel, pra ficar estilo folha de edição, e no login deixa ele mais bonito, e quando abrir a tela de carregamento tbm ser mais moderna"
 - Fundo do painel agora em grade de pontinhos sutil (estilo folha de pontos), nos temas claro e escuro. Tela de login com os mesmos pontinhos, cartão com cantos mais redondos e faixa da cor do painel no topo. Tela de carregamento "Conectando" com spinner moderno em anel e reticências animadas. Nenhum funcionamento foi alterado.
