@@ -583,6 +583,11 @@
         background: transparent;
         color: inherit;
         text-align: left;
+        /* o fundo (destaque, hover e seleção) acompanha só o conteúdo:
+           rótulo + valor, sem ocupar a coluna inteira do grid */
+        justify-self: start;
+        width: fit-content;
+        max-width: 100%;
         -webkit-tap-highlight-color: transparent;
         transition: background 0.15s ease, box-shadow 0.15s ease;
       }
