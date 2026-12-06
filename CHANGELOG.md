@@ -8,6 +8,10 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 63 — 05/12/2026 — destaque do "Falta pagar" acompanha só o conteúdo — commit `3b8298e3`
+- Solicitação: "O destaque do fundo do valor Falta pagar ficou fora" (com foto do resumo)
+- O fundo dourado do valor "Falta pagar" ocupava a coluna inteira e sobrava espaço vazio à direita do valor, encostando no "Vencidas". Agora o botão do resumo encolhe até o tamanho do conteúdo (justify-self: start, width: fit-content), então o destaque envolve só o rótulo e o valor, com o espaçamento normal ao redor. A mesma correção vale para o fundo de hover e de seleção de qualquer valor do resumo. Nada mais foi alterado.
+
 ## Build 62 — 05/12/2026 — linha da conta avisada no painel de avisos também pulsa em vermelho — commit `e75fc4ea`
 - Solicitações: "A notificação da conta avisa não pulsa na tela" e "Ela fica ali parada sem o pulso" (com foto do painel "Avisos de vencimento")
 - A linha da conta avisada no painel "Avisos de vencimento" (grupo "Contas avisadas") agora tem o mesmo foco vermelho pulsante da conta avisada na lista: fundo vermelho, borda vermelha, brilho e o pulso forte de 1,3s sempre ativo. O texto de vencimento e o botão "Cancelar aviso" da linha também ficaram vermelhos, combinando com o destaque. Vale nos temas claro e escuro; nada mais foi alterado.
