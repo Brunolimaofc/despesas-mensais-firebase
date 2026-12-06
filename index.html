@@ -1010,6 +1010,13 @@
       .tipo-group input { position: absolute; opacity: 0; pointer-events: none; }
       .tipo-group label:has(input:checked) { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
       .tipo-group label:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+      /* no formulário de conta, a ênfase acompanha a natureza: despesa = vermelho, receita = verde */
+      #form-conta.nat-despesa .tipo-group label:has(input:checked) { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+      #form-conta.nat-receita .tipo-group label:has(input:checked) { border-color: var(--receita-bg); background: color-mix(in srgb, var(--receita-bg) 14%, var(--surface)); color: var(--receita-bg); }
+      #form-conta.nat-despesa .btn-primary { background: var(--conta-bg); color: var(--conta-ink); box-shadow: 0 6px 16px color-mix(in srgb, var(--conta-bg) 28%, transparent); }
+      #form-conta.nat-despesa .btn-primary:hover { background: var(--conta-bg-hover); }
+      #form-conta.nat-receita .btn-primary { background: var(--receita-bg); color: var(--receita-ink); box-shadow: 0 6px 16px color-mix(in srgb, var(--receita-bg) 28%, transparent); }
+      #form-conta.nat-receita .btn-primary:hover { background: var(--receita-bg-hover); }
       .form-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
       @media (max-width: 480px) { .form-2col { grid-template-columns: 1fr; } }
       .cond { display: none; }
@@ -3539,7 +3546,7 @@
         var opcoes = opcoesCategorias(natureza);
         abrirModal(
           '<h2 id="form-titulo">' + (conta ? (natureza === "receita" ? "Editar receita" : "Editar conta") : (natureza === "receita" ? "Nova receita" : "Nova conta")) + "</h2>"
-          + '<form id="form-conta" novalidate>'
+          + '<form id="form-conta" class="nat-' + natureza + '" novalidate>'
           + '<div class="tipo-group cols-2" role="radiogroup" aria-label="Despesa ou receita">'
           + '<label><input type="radio" name="f-natureza" value="despesa"' + (natureza === "despesa" ? " checked" : "") + " />Despesa</label>"
           + '<label><input type="radio" name="f-natureza" value="receita"' + (natureza === "receita" ? " checked" : "") + " />Receita</label>"
@@ -3596,6 +3603,8 @@
         function atualizarNatureza() {
           var nat = document.querySelector('input[name="f-natureza"]:checked').value;
           var ehRec = nat === "receita";
+          $("form-conta").classList.toggle("nat-despesa", !ehRec);
+          $("form-conta").classList.toggle("nat-receita", ehRec);
           $("lbl-nome").textContent = ehRec ? "Nome da receita" : "Nome da conta";
           $("lbl-dia").textContent = ehRec ? "Dia do recebimento" : "Dia do vencimento";
           $("lbl-mes-unica").textContent = ehRec ? "Mês da receita" : "Mês da conta";
