@@ -8,6 +8,15 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 65 — 06/12/2026 — compartilhamento por pessoa e aba Compartilhadas só quando houver conta compartilhada — commit `34fa37f5` (painel)
+- Solicitações: "A aba compartilhar do só será mostrado se alguma conta for marcada como compartilhada. E na opção de compartilhamento, eu vou poder selecionar as pessoas que verão essa conta."
+- Agora cada conta guarda a lista de pessoas com quem é compartilhada (`compartilhadaCom`, com os uids), junto do `compartilhada` de sempre — os dois campos são escritos juntos em todos os caminhos (formulário, assistente de voz, importação de backup e fila offline).
+- No formulário, no lugar do interruptor "Compartilhar com a outra pessoa", uma seção "Compartilhar com:" com uma caixa de seleção por pessoa do painel. A seção só aparece em conta própria; ao editar conta de outra pessoa, a lista original é preservada.
+- A aba "Compartilhadas" só aparece quando existe alguma conta compartilhada visível para quem está logado; quando a última some, o painel volta sozinho para a aba Geral.
+- Contas antigas compartilhadas sem lista continuam valendo como compartilhadas com todas as pessoas do painel, como era antes.
+- Anne Oliveira e Poliane Souza são a mesma pessoa (Bruno, 2026-12-06): o e-mail antigo anneoliveirah90@gmail.com não é mais usado e fica fora do compartilhamento — só a Poliane aparece na lista. Conferido no banco: só a Poliane continua como membro, além do Bruno como dono.
+- Regras publicadas no console em 06/12/2026 (versão nova no histórico): a leitura de conta compartilhada passa a respeitar a lista (só quem está nela vê a conta; conta antiga sem lista continua visível para todos os membros), e só o dono da conta pode mudar com quem ela é compartilhada — os demais precisam manter a lista como está ao editar.
+
 ## Build 64 — 06/12/2026 — revisão das regras do Firestore: leitura só para quem usa o painel, pedidos como mapa e validações — commit `ea44c19f` (painel)
 - Solicitações: "revisa as regras do aplicativo de financeiro também" e "Sim, corrige tudo"
 - A revisão encontrou 2 falhas graves, 5 importantes e 7 menores nas regras. Correções aplicadas:
