@@ -8,6 +8,14 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 57 — 05/12/2026 — fundo de pontos estilo folha de edição, login mais bonito e carregamento moderno — commit `01cc089c` (junto com o 56)
+- Solicitação: "Coloca estilo efeito de pontos no painel, pra ficar estilo folha de edição, e no login deixa ele mais bonito, e quando abrir a tela de carregamento tbm ser mais moderna"
+- Fundo do painel agora em grade de pontinhos sutil (estilo folha de pontos), nos temas claro e escuro. Tela de login com os mesmos pontinhos, cartão com cantos mais redondos e faixa da cor do painel no topo. Tela de carregamento "Conectando" com spinner moderno em anel e reticências animadas. Nenhum funcionamento foi alterado.
+
+## Build 56 — 05/12/2026 — menu não trava mais; contas vermelhas e receitas verdes (tons leves) — commit `01cc089c` (junto com o 57)
+- Solicitações: "O menu lateral ficou sem poder mover até sair do app" e "Contas a pagar ter cor vermelha e as receitas verde" e "Leve cor"
+- O menu do botão "..." ganhou um fundo que fecha o menu ao tocar fora dele, trava a rolagem da página enquanto está aberto e tem altura máxima com rolagem interna, para nenhum item ficar fora do alcance — não fica mais preso até sair do app. Na lista, as contas de despesa (a pagar) têm um tom leve e suave de vermelho e as receitas um tom leve e suave de verde, nos temas claro e escuro. O destaque de seleção continua vencendo o fundo colorido.
+
 ## Build 55 — 05/12/2026 — layout de desktop organizado: coluna única em largura total — commit `eff0a770`
 - Solicitação: "No Pc ficou muito desorganizado, ajuste" (com foto da tela do PC)
 - No PC o resumo mensal ficava espremido na coluna da esquerda e a metade direita da tela ficava vazia, porque a segunda coluna do layout só existia para os gráficos e o resumo do ano, que já tinham sido removidos. No desktop (a partir de 1024px) o painel agora usa uma coluna única em largura total: avisos no topo, resumo mensal e botões Nova receita / Nova conta ocupando toda a largura do conteúdo, sem coluna vazia. Os valores do resumo ganharam mais espaço entre si (espaço entre colunas 28px) e voltaram ao tamanho normal de fonte (19px). Nada mudou no celular, nas cores, nos textos ou no funcionamento dos filtros e botões.
