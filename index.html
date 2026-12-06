@@ -763,6 +763,10 @@
       /* ---------- interruptor de compartilhar (formulário) ---------- */
       .share-row { display: flex; align-items: center; gap: 12px; padding: 4px 0 14px; }
       .share-row[hidden] { display: none; }
+      .share-col { flex-direction: column; align-items: stretch; gap: 8px; }
+      .share-list { display: grid; gap: 6px; }
+      .share-check { display: flex; align-items: center; gap: 10px; font-size: 15px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+      .share-check input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--brand); cursor: pointer; }
       .share-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
       .share-title { font-weight: 700; font-size: 15px; }
       .share-hint { font-size: 13px; color: var(--ink-2); line-height: 1.4; }
@@ -807,6 +811,8 @@
         -webkit-tap-highlight-color: transparent;
       }
       .owner-tab:hover { color: var(--ink); }
+      .owner-tab[hidden] { display: none; }
+      .owner-tabs.so-geral { grid-template-columns: 1fr; }
       .owner-tab.selected { background: var(--brand); color: var(--on-brand); box-shadow: 0 3px 10px color-mix(in srgb, var(--brand) 30%, transparent); }
       @media (max-width: 360px) {
         .owner-tab { font-size: 13.5px; padding-inline: 3px; }
@@ -2690,16 +2696,74 @@
       function compartilhadaDe(c) {
         return !!(c && c.compartilhada === true);
       }
-      /* o que a pessoa logada pode ver: as próprias contas e as
-         compartilhadas (dela ou da outra pessoa) */
+      /* Anne Oliveira e Poliane Souza são a mesma pessoa; o e-mail
+         antigo (anneoliveirah90@gmail.com) não é mais usado e fica
+         fora do compartilhamento — só a Poliane conta como membro. */
+      var EMAIL_MEMBRO_INATIVO = "anneoliveirah90@gmail.com";
+      /* pessoas do painel que podem receber compartilhamento: o dono
+         do painel + os membros liberados (sem o cadastro inativo) */
+      function pessoasDoPainel() {
+        var lista = [];
+        var vistos = {};
+        function add(uid, nome) {
+          if (!uid || vistos[uid]) return;
+          vistos[uid] = true;
+          lista.push({ uid: uid, nome: nome || "" });
+        }
+        if (acessoPainel) {
+          add(acessoPainel.donoUid, acessoPainel.donoNome || acessoPainel.donoEmail || "");
+          membrosDoPainel().forEach(function (m) {
+            if (!m) return;
+            if ((m.email || "").toLowerCase() === EMAIL_MEMBRO_INATIVO) return;
+            add(m.uid, m.nome || m.email || "");
+          });
+        }
+        return lista;
+      }
+      function uidsTodasPessoas(excetoUid) {
+        return pessoasDoPainel()
+          .map(function (p) { return p.uid; })
+          .filter(function (u) { return u !== excetoUid; });
+      }
+      /* com quem a conta é compartilhada (lista de uids). Conta antiga,
+         com compartilhada=true e SEM a lista, vale como compartilhada
+         com todas as pessoas do painel, como era antes. */
+      function compartilhadaComDe(c) {
+        if (c && Array.isArray(c.compartilhadaCom)) {
+          return c.compartilhadaCom.filter(function (u) { return typeof u === "string" && !!u; });
+        }
+        if (compartilhadaDe(c)) return uidsTodasPessoas(donoUidDe(c));
+        return [];
+      }
+      /* o que a pessoa logada pode ver: as próprias contas e as que
+         foram compartilhadas com ela */
       function visivelParaMim(c) {
-        return ehMinha(c) || compartilhadaDe(c);
+        if (ehMinha(c)) return true;
+        if (!usuarioAtual) return false;
+        return compartilhadaComDe(c).indexOf(usuarioAtual.uid) >= 0;
       }
       /* aba ativa: "geral" = só as minhas; "compartilhadas" = as
-         marcadas como compartilhadas */
+         compartilhadas visíveis para quem está logado */
       function pertenceAba(c) {
-        if (filtroDono === "compartilhadas") return compartilhadaDe(c);
+        if (filtroDono === "compartilhadas") return compartilhadaDe(c) && visivelParaMim(c);
         return ehMinha(c);
+      }
+      /* existe alguma conta compartilhada visível para quem está
+         logado? Decide se a aba "Compartilhadas" aparece. */
+      function temContaCompartilhadaVisivel() {
+        return contas.some(function (c) { return compartilhadaDe(c) && visivelParaMim(c); });
+      }
+      function sincronizarAbasDono() {
+        var tem = temContaCompartilhadaVisivel();
+        var btnComp = document.querySelector('[data-dono-tab="compartilhadas"]');
+        if (btnComp) btnComp.hidden = !tem;
+        var wrap = document.querySelector(".owner-tabs");
+        if (wrap) wrap.classList.toggle("so-geral", !tem);
+        Array.prototype.forEach.call(document.querySelectorAll("[data-dono-tab]"), function (t) {
+          var ativo = t.getAttribute("data-dono-tab") === filtroDono;
+          t.classList.toggle("selected", ativo);
+          t.setAttribute("aria-selected", ativo ? "true" : "false");
+        });
       }
 
       /* ================= occurrences & render ================= */
@@ -2898,6 +2962,10 @@
       function render() {
         $("month-title").textContent = rotuloMes(mesVisivel);
         $("btn-today").classList.toggle("show", mesVisivel !== mesAtualStr());
+        /* a aba "Compartilhadas" só aparece quando há conta
+           compartilhada visível; sem nenhuma, volta para a Geral */
+        if (filtroDono === "compartilhadas" && !temContaCompartilhadaVisivel()) filtroDono = "geral";
+        sincronizarAbasDono();
         var lista = ocorrenciasDoMes(mesVisivel).filter(function (oc) {
           // Aba "Geral" = só as contas de quem está logado;
           // aba "Compartilhadas" = as marcadas como compartilhadas.
@@ -2975,7 +3043,7 @@
           var vazioTexto = $("empty-state").querySelector("p");
           if (filtroDono === "compartilhadas") {
             vazioTitulo.textContent = "Nenhuma conta compartilhada neste mês";
-            vazioTexto.textContent = "Ao criar ou editar uma conta sua, ligue “Compartilhar com a outra pessoa” para ela aparecer aqui nos dois aparelhos.";
+            vazioTexto.textContent = "Ao criar ou editar uma conta sua, marque em “Compartilhar com” quem pode vê-la para ela aparecer aqui.";
           } else {
             vazioTitulo.textContent = "Nenhuma conta nem receita neste mês";
             vazioTexto.textContent = "Adicione uma conta a pagar ou uma receita para acompanhar o mês.";
@@ -3559,10 +3627,35 @@
       function abrirFormConta(conta, naturezaNova) {
         editandoId = conta ? conta.id : null;
         var natureza = conta ? (conta.natureza === "receita" ? "receita" : "despesa") : (naturezaNova === "receita" ? "receita" : "despesa");
-        /* o interruptor de compartilhar só aparece em conta própria:
+        /* a seção de compartilhar só aparece em conta própria:
            conta nova é sempre de quem está logado */
         var minhaContaForm = !conta || ehMinha(conta);
-        var compartilhadaForm = conta ? compartilhadaDe(conta) : false;
+        /* pessoas que podem ser marcadas: as do painel, menos quem
+           está logado. Ao editar conta antiga (compartilhada sem
+           lista), compartilhadaComDe devolve todas as pessoas, então
+           todas já vêm marcadas. */
+        var pessoasForm = pessoasDoPainel().filter(function (p) {
+          return !usuarioAtual || p.uid !== usuarioAtual.uid;
+        });
+        var marcadosForm = {};
+        if (conta && minhaContaForm) {
+          compartilhadaComDe(conta).forEach(function (u) { marcadosForm[u] = true; });
+        }
+        var shareHtml = "";
+        if (minhaContaForm) {
+          shareHtml = '<div class="share-row share-col" id="share-row">'
+            + '<span class="share-title">Compartilhar com:</span>';
+          if (pessoasForm.length) {
+            shareHtml += '<div class="share-list">'
+              + pessoasForm.map(function (p) {
+                  return '<label class="share-check"><input type="checkbox" class="f-compartilhar-com" value="' + esc(p.uid) + '"' + (marcadosForm[p.uid] ? " checked" : "") + " />" + esc(p.nome || p.uid) + "</label>";
+                }).join("")
+              + "</div>";
+          } else {
+            shareHtml += '<span class="share-hint">Ainda não há outras pessoas no painel</span>';
+          }
+          shareHtml += "</div>";
+        }
         var tipo = conta ? conta.tipo : "fixa";
         var mesForm = conta && conta.tipo === "unica" ? conta.mes : mesVisivel;
         var mesInicio = conta && conta.tipo === "parcelada" ? conta.mesInicio : mesVisivel;
@@ -3606,11 +3699,7 @@
           + '<datalist id="lista-categorias">' + opcoes + "</datalist></div>"
           + '<div class="field"><label for="f-obs">Observações</label>'
           + '<textarea id="f-obs" rows="2" placeholder="Opcional">' + (conta ? esc(conta.observacoes || "") : "") + "</textarea></div>"
-          + '<div class="share-row" id="share-row"' + (minhaContaForm ? "" : " hidden") + '>'
-          + '<div class="share-text"><span class="share-title">Compartilhar com a outra pessoa</span>'
-          + '<span class="share-hint">Ligada, a conta aparece na aba Compartilhadas nos dois aparelhos. Desligada, fica só na sua aba Geral.</span></div>'
-          + '<label class="switch"><input type="checkbox" id="f-compartilhar"' + (compartilhadaForm ? " checked" : "") + ' aria-label="Compartilhar com a outra pessoa" /><span class="switch-track" aria-hidden="true"></span></label>'
-          + "</div>"
+          + shareHtml
           + '<p class="form-error" id="conta-error"></p>'
           + '<div class="btn-row">'
           + '<button class="btn btn-primary" type="submit" id="btn-submit-conta">' + (conta ? "Salvar alterações" : (natureza === "receita" ? "Adicionar receita" : "Adicionar conta")) + "</button>"
@@ -3674,22 +3763,33 @@
           categoria: $("f-categoria").value.trim(),
           observacoes: $("f-obs").value.trim()
         };
-        /* dono e compartilhamento: conta nova é de quem está logado, com
-           o interruptor do formulário; ao editar, o dono original é
-           mantido e o interruptor só vale para conta própria */
+        /* dono e compartilhamento: conta nova é de quem está logado,
+           com as pessoas marcadas em "Compartilhar com:"; ao editar, o
+           dono original é mantido e as caixas só valem para conta
+           própria — na conta de outra pessoa, a lista original é
+           preservada. Os dois campos são sempre escritos juntos:
+           compartilhada = a lista tem ao menos uma pessoa. */
         var originalSalvar = null;
         if (editandoId) contas.forEach(function (c) { if (c.id === editandoId) originalSalvar = c; });
-        var interruptor = $("f-compartilhar");
+        var marcadosSalvar = [];
+        Array.prototype.forEach.call(document.querySelectorAll(".f-compartilhar-com"), function (cb) {
+          if (cb.checked) marcadosSalvar.push(cb.value);
+        });
         if (originalSalvar) {
           dados.donoUid = donoUidDe(originalSalvar) || "";
           dados.donoNome = originalSalvar.donoNome || nomeDonoDe(originalSalvar);
-          dados.compartilhada = ehMinha(originalSalvar)
-            ? !!(interruptor && interruptor.checked)
-            : compartilhadaDe(originalSalvar);
+          if (ehMinha(originalSalvar)) {
+            dados.compartilhadaCom = marcadosSalvar;
+            dados.compartilhada = marcadosSalvar.length > 0;
+          } else {
+            dados.compartilhadaCom = compartilhadaComDe(originalSalvar);
+            dados.compartilhada = compartilhadaDe(originalSalvar);
+          }
         } else {
           dados.donoUid = usuarioAtual ? usuarioAtual.uid : "";
           dados.donoNome = usuarioAtual ? (usuarioAtual.nome || usuarioAtual.email) : "";
-          dados.compartilhada = !!(interruptor && interruptor.checked);
+          dados.compartilhadaCom = marcadosSalvar;
+          dados.compartilhada = marcadosSalvar.length > 0;
         }
         if (tipo === "parcelada") {
           var total = parseInt($("f-parcelas").value, 10);
@@ -4178,6 +4278,7 @@
           donoUid: c.donoUid || donoUidDe(c) || "",
           donoNome: c.donoNome || nomeDonoDe(c),
           compartilhada: compartilhadaDe(c),
+          compartilhadaCom: Array.isArray(c.compartilhadaCom) ? compartilhadaComDe(c) : undefined,
           categoria: c.categoria || "",
           observacoes: c.observacoes || ""
         };
@@ -4241,15 +4342,27 @@
            antigo, sem dono definido, entra como conta de quem importa —
            e o "geral" antigo vira compartilhada, como era no painel
            antigo, em que as gerais apareciam para os dois */
+        var donoUidImport = typeof raw.donoUid === "string" && raw.donoUid ? raw.donoUid : (usuarioAtual ? usuarioAtual.uid : "");
+        /* compartilhamento: se o backup traz a lista de pessoas, ela é
+           mantida; se traz só compartilhada=true (modelo antigo), a
+           conta entra compartilhada com todas as pessoas do painel */
+        var listaImport = Array.isArray(raw.compartilhadaCom)
+          ? raw.compartilhadaCom.filter(function (u) { return typeof u === "string" && !!u; })
+          : null;
+        var compartilhadaImport = listaImport
+          ? listaImport.length > 0
+          : (raw.compartilhada === true || raw.dono === "geral");
+        if (!listaImport) listaImport = compartilhadaImport ? uidsTodasPessoas(donoUidImport) : [];
         var dados = {
           nome: nome,
           valor: valor,
           dia: dia,
           tipo: tipo,
           natureza: natureza,
-          donoUid: typeof raw.donoUid === "string" && raw.donoUid ? raw.donoUid : (usuarioAtual ? usuarioAtual.uid : ""),
+          donoUid: donoUidImport,
           donoNome: typeof raw.donoNome === "string" && raw.donoNome ? raw.donoNome : (usuarioAtual ? (usuarioAtual.nome || usuarioAtual.email) : ""),
-          compartilhada: raw.compartilhada === true || raw.dono === "geral",
+          compartilhada: compartilhadaImport,
+          compartilhadaCom: listaImport,
           categoria: String(raw.categoria == null ? "" : raw.categoria).trim(),
           observacoes: String(raw.observacoes == null ? "" : raw.observacoes).trim()
         };
@@ -4608,6 +4721,7 @@
             donoUid: usuarioAtual ? usuarioAtual.uid : "",
             donoNome: usuarioAtual ? (usuarioAtual.nome || usuarioAtual.email) : "",
             compartilhada: !!p.compartilhada,
+            compartilhadaCom: p.compartilhada ? uidsTodasPessoas(usuarioAtual ? usuarioAtual.uid : null) : [],
             categoria: p.categoria,
             observacoes: "Adicionado pelo assistente Muse"
           };
