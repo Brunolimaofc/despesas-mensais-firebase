@@ -926,14 +926,15 @@
         border-color: var(--avisada-border);
         box-shadow: 0 0 0 1px var(--avisada-border), 0 6px 20px var(--avisada-glow);
       }
-      /* pulso do destaque vermelho: o brilho respira para a conta ser vista de longe */
+      /* pulso do destaque vermelho: pulsar forte e nítido no brilho e na borda,
+         para a conta ser vista de longe. Roda sempre, sem depender da
+         configuração de movimento reduzido do aparelho (como os demais pulsos
+         do painel), porque o aviso precisa chamar atenção em qualquer tela. */
       @keyframes avisada-pulse {
-        0%, 100% { box-shadow: 0 0 0 1px var(--avisada-border), 0 6px 20px var(--avisada-glow); }
-        50% { box-shadow: 0 0 0 2px var(--avisada-border), 0 6px 28px var(--avisada-glow), 0 0 0 7px color-mix(in srgb, var(--avisada-border) 16%, transparent); }
+        0%, 100% { box-shadow: 0 0 0 2px var(--avisada-border), 0 6px 22px var(--avisada-glow); }
+        50% { box-shadow: 0 0 0 4px var(--avisada-border), 0 8px 42px var(--avisada-glow), 0 0 34px color-mix(in srgb, var(--avisada-border) 55%, transparent), 0 0 0 12px color-mix(in srgb, var(--avisada-border) 30%, transparent); }
       }
-      @media (prefers-reduced-motion: no-preference) {
-        .bill.is-avisada { animation: avisada-pulse 1.6s ease-in-out infinite; }
-      }
+      .bill.is-avisada { animation: avisada-pulse 1.3s ease-in-out infinite; }
       .paytoggle {
         width: 40px; height: 40px; flex: none;
         border-radius: 999px;
